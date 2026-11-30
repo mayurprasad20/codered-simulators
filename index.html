@@ -13,6 +13,10 @@ footer{text-align:center;color:#8f8f9b;font-size:12px;padding:18px}@keyframes f{
 (function () {
   var KEY = "codered_lead_v1";
   var ACCESS_KEY = "05644215-1bf8-4fa8-9a0d-a2e7fb1b3c6c";
+  // The VPS gateway sets cookie crl=1 on the labs landing page (port 80).
+  // localStorage is per origin:port, so visitors who already registered there
+  // would get the form again on :8081. Treat the cookie as already registered.
+  if (/(^|;\s*)crl=1(;|$)/.test(document.cookie)) return;
   try { if (localStorage.getItem(KEY)) return; } catch (e) {}
 
   var CFG = window.CR_GATE || {};
