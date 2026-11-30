@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CodeRed Simulator</title><style>:root{--bg:#0a0a0b;--p:#131316;--p2:#1a1a1f;--ln:#2a2a31;--tx:#ececf0;--mu:#8f8f9b;--red:#e5233b;--ok:#3ecf8e;--am:#f2b04a}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,"Segoe UI",Inter,Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:14px;padding:10px 22px;background:#fff;color:#111;flex-wrap:wrap}
+.top img{height:34px;display:block}
+.top .nm{font-weight:600}.top .sp{flex:1}.top .tg{color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;padding:7px 14px}.seg button.on{background:var(--tx);color:#000;font-weight:600}
+button{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:8px 14px;cursor:pointer;transition:.15s}
+button:hover{border-color:#55555f;transform:translateY(-1px)}button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}button:disabled{opacity:.35;cursor:default;transform:none}
+.bar{height:3px;background:var(--ln)}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .5s ease}
+.wrap{flex:1;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;padding:18px 22px;max-width:1500px;width:100%;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.coach{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;align-self:start;position:sticky;top:12px}
+.step{color:var(--mu);font-size:12px;letter-spacing:.8px;text-transform:uppercase}
+.say{font-size:16px;min-height:72px}.say b{color:#fff}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{text-align:left;padding:10px 12px}.opts button.good{border-color:var(--ok);background:#0f2a1e}.opts button.bad{border-color:var(--red);animation:shake .35s}.opts button.glow{box-shadow:0 0 0 2px var(--red);animation:pulse 1s infinite}
+.hintbox{border-left:3px solid var(--am);background:#1d1810;padding:8px 12px;border-radius:6px;font-size:14px;animation:fade .3s}
+.why{border-left:3px solid var(--ok);background:#0e1f17;padding:8px 12px;border-radius:6px;font-size:14px;animation:fade .3s}
+.msg{border-left:3px solid var(--red);background:#1f1012;padding:8px 12px;border-radius:6px;font-size:14px;animation:fade .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mu{color:var(--mu);font-size:13px}
+.win{background:var(--p);border:1px solid var(--ln);border-radius:14px;overflow:hidden;position:relative;min-height:340px;align-self:start}
+.wt{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--ln);background:var(--p2);font-size:13px;color:var(--mu)}
+.wt i{width:9px;height:9px;border-radius:50%;background:#3a3a43;display:inline-block}
+.body{padding:8px 0;animation:fade .35s;position:relative}
+.it{display:flex;gap:12px;padding:5px 16px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-left:3px solid transparent;word-break:break-word}
+.it .k{color:var(--mu);min-width:92px;flex:none}.it .n{color:#55555f;min-width:26px;flex:none;text-align:right}
+.it.pk{cursor:pointer}.it.pk:hover{background:#1c1c22}
+.it.ok{background:#0f2a1e;border-left-color:var(--ok)}.it.no{background:#2a1013;border-left-color:var(--red);animation:shake .35s}.it.glow{background:#2b1418;border-left-color:var(--red);animation:pulse 1s infinite}
+.tb{width:100%;border-collapse:collapse;font:13px ui-monospace,Menlo,Consolas,monospace}.tb th{color:var(--mu);text-align:left;padding:6px 12px;border-bottom:1px solid var(--ln);font-weight:500}
+.tb td{padding:6px 12px;border-bottom:1px solid #1d1d23}.tb tr.pk{cursor:pointer}.tb tr.pk:hover{background:#1c1c22}
+.tb tr.ok td{background:#0f2a1e}.tb tr.no td{background:#2a1013}.tb tr.glow td{background:#2b1418}
+.cur{position:absolute;width:22px;height:22px;pointer-events:none;z-index:9;transition:left .9s cubic-bezier(.4,.1,.2,1),top .9s cubic-bezier(.4,.1,.2,1);filter:drop-shadow(0 2px 4px #000)}
+.cur svg{width:22px;height:22px}
+.center{max-width:720px;margin:6vh auto;padding:0 22px;text-align:center;animation:fade .5s}
+.center h1{font-size:34px;margin:10px 0}.center p{color:var(--mu)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}@media(max-width:600px){.modes{grid-template-columns:1fr}}
+.mode{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:20px;text-align:left;cursor:pointer;transition:.2s}.mode:hover{border-color:var(--red);transform:translateY(-3px)}
+.mode h3{margin:0 0 6px;font-size:18px}.mode p{margin:0;font-size:14px}
+.big{font-size:64px;font-weight:800;letter-spacing:-2px}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:18px}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(229,35,59,.25)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mu);margin:0 4px}
+
+.top .seg{border-color:#d0d0d6}.top .seg button{color:#111}.top .seg button.on{background:#111;color:#fff}.top .seg button:hover{transform:none}
+.top .nm{padding-left:14px;border-left:1px solid #d0d0d6}
+</style></head><body>
+<div class="top"><img src="data:image/png;base64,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" alt="CodeRed"><span class="nm"></span><span class="sp"></span><span class="seg" id="seg" style="display:none"><button data-m="show">Show me</button><button data-m="try">Try me</button></span></div>
+<div class="bar"><i></i></div><div id="app"></div>
+<footer>One Platform, All of Cyber Education &middot; coderedpro.com &middot; Fictional scenario for training</footer>
+<script>window.SIM={"title": "Web Log Hunt: Spot the SQL Injection", "level": "Intermediate", "intro": "Your web shop logs look strange. Read the access log like a threat hunter and follow the attacker from probing to a web shell.", "takeaways": ["A single quote or UNION SELECT in a URL is a classic SQL injection probe.", "Response size jumps show a query returned more than it should.", "Attack stages show in order: probe, extract, log in, drop a shell.", "Fix the code (parameterised queries), not just the IP block."], "steps": [{"kind": "pick", "say": "Click the first line where someone tests the parameter with a single quote.", "answer": ["l3"], "why": "A lone quote breaks the SQL query and produced an HTTP 500 error. That is how attackers check if a parameter is injectable.", "hints": ["Look for a status 500."], "art": {"title": "access.log", "items": [{"id": "l1", "t": "198.51.100.23 - - [01/Dec:00:11:02] \"GET /index.php HTTP/1.1\" 200 5120"}, {"id": "l2", "t": "198.51.100.23 - - [01/Dec:00:11:09] \"GET /products.php?id=7 HTTP/1.1\" 200 3302"}, {"id": "l3", "t": "203.0.113.77 - - [01/Dec:00:14:41] \"GET /products.php?id=7' HTTP/1.1\" 500 712"}, {"id": "l4", "t": "203.0.113.77 - - [01/Dec:00:14:55] \"GET /products.php?id=7 OR 1=1-- HTTP/1.1\" 200 98311"}, {"id": "l5", "t": "203.0.113.77 - - [01/Dec:00:15:30] \"GET /products.php?id=7 UNION SELECT user,pass FROM admins-- HTTP/1.1\" 200 1840"}, {"id": "l6", "t": "203.0.113.77 - - [01/Dec:00:17:12] \"POST /admin/login.php HTTP/1.1\" 302 0"}, {"id": "l7", "t": "203.0.113.77 - - [01/Dec:00:18:44] \"GET /uploads/shell.php?cmd=whoami HTTP/1.1\" 200 12"}, {"id": "l8", "t": "192.0.2.45 - - [01/Dec:00:21:09] \"GET /about.php HTTP/1.1\" 200 2210"}]}}, {"kind": "pick", "say": "Which line shows the page returning far more data than normal?", "answer": ["l4"], "why": "OR 1=1 makes the condition always true so the database returns every row. The response grew from 3 KB to 98 KB.", "hints": ["Compare the last number across similar requests."]}, {"kind": "pick", "say": "Click the line that steals credentials from the database.", "answer": ["l5"], "why": "UNION SELECT user,pass FROM admins pulls usernames and password hashes straight into the page.", "hints": ["Look for UNION."]}, {"kind": "pick", "say": "Now click the lines showing the attacker using what they stole.", "answer": ["l6", "l7"], "why": "They logged in to the admin panel, then used an uploaded shell.php to run commands on the server. The shell proves the server itself is compromised, not just the data.", "hints": ["Two lines after the extraction.", "One is a login, one runs a command."]}, {"kind": "choice", "say": "Which IP is the attacker?", "options": ["198.51.100.23", "203.0.113.77", "192.0.2.45", "All of them"], "answer": 1, "why": "Only 203.0.113.77 sends injection payloads. The other two requests are normal browsing.", "hints": ["Which address sent the strange parameters?"]}, {"kind": "choice", "say": "What is the best immediate response?", "options": ["Block the IP and call it done", "Isolate the web server, preserve logs, remove the shell, reset admin passwords, then fix the code", "Delete the logs", "Restart the web service only"], "answer": 1, "why": "Blocking one IP is easy to bypass. Contain, preserve evidence, remove access the attacker made, reset credentials, and then fix the cause.", "hints": ["One IP is not the real fix."]}, {"kind": "choice", "say": "What fix stops this class of bug?", "options": ["A longer password", "Parameterised queries and input validation, plus a WAF as backup", "Hiding the admin page", "Renaming the parameter"], "answer": 1, "why": "Parameterised queries stop the database from treating input as code. A WAF is a safety net only.", "hints": ["Think about separating code from data."]}]};</script><script>(function(){
+const S=window.SIM,$=(s,r=document)=>r.querySelector(s),app=document.getElementById('app');
+let mode=null,i=0,hints=0,wrong=0,score=0,found=[],locked=false,playing=true,timer=null,art=null,hs=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let token=0;
+document.title=S.title+' | CodeRed';
+$('.nm').textContent=S.title;
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function home(){token++;mode=null;$('.bar i').style.width='0';$('#seg').style.display='none';
+ app.innerHTML=`<div class="center"><span class="tag">${S.level}</span><span class="tag">${S.steps.length} steps</span><span class="tag">about ${Math.max(4,Math.round(S.steps.length*.7))} minutes</span>
+ <h1>${S.title}</h1><p>${S.intro}</p>
+ <div class="modes"><div class="mode" data-m="show"><h3>Show me</h3><p>Watch an analyst work the case. A cursor points at what matters and explains why.</p></div>
+ <div class="mode" data-m="try"><h3>Try me</h3><p>You do the steps. Wrong answers explain themselves, and the Hint button nudges you to the next move.</p></div></div>
+ <p class="mu">Tip: do Show me once, then Try me for a score.</p></div>`;
+ app.querySelectorAll('.mode').forEach(e=>e.onclick=()=>start(e.dataset.m))}
+function start(m){mode=m;i=0;hints=0;wrong=0;score=0;token++;$('#seg').style.display='';
+ document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ app.innerHTML=`<div class="wrap"><div class="coach"><div class="step"></div><div class="say"></div><div class="opts"></div><div class="fb"></div><div class="row ctl"></div></div>
+ <div class="win"><div class="wt"><i></i><i></i><i></i><span class="wtt"></span></div><div class="body"></div><div class="cur" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 2l7 19 3-8 8-3z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg></div></div></div>`;
+ render()}
+function setArt(a){art=a;$('.wtt').textContent=a.title;const b=$('.body');b.style.animation='none';b.offsetHeight;b.style.animation='';
+ if(a.cols){b.innerHTML=`<table class="tb"><tr>${a.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${a.items.map(it=>`<tr class="pk" data-id="${it.id}">${it.cells.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`}
+ else b.innerHTML=a.items.map((it,n)=>`<div class="it pk" data-id="${it.id}">${it.k?`<span class="k">${esc(it.k)}</span>`:`<span class="n">${n+1}</span>`}<span>${esc(it.t)}</span></div>`).join('')}
+function ans(st){return Array.isArray(st.answer)?st.answer:[st.answer]}
+async function typeSay(txt,tk){const el=$('.say');el.textContent='';for(let c=0;c<txt.length;c++){if(tk!==token)return;el.textContent+=txt[c];if(c%2===0)await sleep(mode==='show'?14:8)}el.innerHTML=txt.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+async function render(){
+ const tk=token,st=S.steps[i];found=[];hs=0;locked=false;
+ $('.bar i').style.width=(i/S.steps.length*100)+'%';
+ $('.step').textContent=`Step ${i+1} of ${S.steps.length}${mode==='show'?' · Show me':' · Try me'}`;
+ $('.fb').innerHTML='';
+ if(st.art)setArt(st.art);else if(!art)return;
+ else{ const b=$('.body');b.querySelectorAll('.it,tr').forEach(e=>e.classList.remove('ok','no','glow'))}
+ const o=$('.opts');o.innerHTML='';
+ if(st.kind==='choice'){st.options.forEach((t,n)=>{const b=document.createElement('button');b.textContent=t;b.dataset.n=n;o.appendChild(b)})}
+ const ctl=$('.ctl');ctl.innerHTML='';
+ if(mode==='try'){ctl.innerHTML='<button id="hb">Hint</button><button id="sk">Skip</button>';
+  $('#hb').onclick=hint;$('#sk').onclick=()=>{hints+=2;reveal(true)}; 
+  document.querySelectorAll('.pk').forEach(e=>e.onclick=()=>pick(e.dataset.id,e));
+  o.querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.n,b))}
+ else{ctl.innerHTML='<button id="pp">Pause</button><button id="nx">Next</button><button id="rs">Back</button>';
+  $('#pp').onclick=()=>{playing=!playing;$('#pp').textContent=playing?'Pause':'Play'};$('#nx').onclick=()=>{token++;next()};$('#rs').onclick=()=>{token++;i=Math.max(0,i-1);render()};
+  if(!playing)$('#pp').textContent='Play';}
+ await typeSay(st.say,tk);if(tk!==token)return;
+ if(mode==='show')await demo(st,tk)}
+function curTo(el){const c=$('.cur'),w=$('.win'),r=el.getBoundingClientRect(),wr=w.getBoundingClientRect();c.style.display='block';c.style.left=(r.left-wr.left+Math.min(r.width-20,60+Math.random()*60))+'px';c.style.top=(r.top-wr.top+r.height/2-4)+'px'}
+async function demo(st,tk){
+ const c=$('.cur');c.style.display='none';await sleep(500);if(tk!==token)return;
+ if(st.kind==='pick'){for(const id of ans(st)){const el=$(`[data-id="${id}"]`);if(!el)continue;el.scrollIntoView({block:'nearest',behavior:'smooth'});curTo(el);await sleep(1100);if(tk!==token)return;el.classList.add('ok');await sleep(500)}}
+ else{const b=$(`.opts button[data-n="${st.answer}"]`);b.scrollIntoView({block:'nearest'});const w=$('.win');
+  b.classList.add('glow');await sleep(1200);if(tk!==token)return;b.classList.remove('glow');b.classList.add('good')}
+ if(st.focus){}
+ $('.fb').innerHTML=`<div class="why"><b>Why:</b> ${st.why}</div>`;
+ while(!playing){await sleep(200);if(tk!==token)return}
+ await sleep(2600+st.why.length*22);if(tk!==token)return;while(!playing){await sleep(200);if(tk!==token)return}
+ next()}
+function hint(){const st=S.steps[i];hs=Math.min(hs+1,st.hints.length+1);hints++;
+ if(hs<=st.hints.length){$('.fb').innerHTML=`<div class="hintbox"><b>Hint ${hs}:</b> ${st.hints[hs-1]}</div>`}
+ else{$('.fb').innerHTML=`<div class="hintbox"><b>Highlighted for you.</b> Look at the glowing item.</div>`;
+  if(st.kind==='pick'){const rem=ans(st).find(a=>!found.includes(a));const el=$(`[data-id="${rem}"]`);el&&el.classList.add('glow')}
+  else{$(`.opts button[data-n="${st.answer}"]`).classList.add('glow')}}}
+function pick(id,el){if(locked)return;const st=S.steps[i];if(st.kind!=='pick'){return}
+ if(found.includes(id))return;
+ if(ans(st).includes(id)){found.push(id);el.classList.remove('glow');el.classList.add('ok');
+  if(found.length===ans(st).length)reveal(false);else $('.fb').innerHTML=`<div class="why">Good. ${ans(st).length-found.length} more to find.</div>`}
+ else{wrong++;el.classList.add('no');setTimeout(()=>el.classList.remove('no'),700);$('.fb').innerHTML=`<div class="msg">${(st.wrongMsg&&st.wrongMsg[id])||'Not quite. Look again, or press Hint.'}</div>`}}
+function choose(n,b){if(locked)return;const st=S.steps[i];
+ if(n===st.answer){b.classList.add('good');reveal(false)}
+ else{wrong++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),700);$('.fb').innerHTML=`<div class="msg">${(st.wrongMsg&&st.wrongMsg[n])||'Not the best move. Read the evidence again, or press Hint.'}</div>`}}
+function reveal(skipped){locked=true;const st=S.steps[i];
+ if(!skipped)score+=Math.max(0,10-hs*3-0);else{ $$all()}
+ $('.fb').innerHTML=`<div class="why"><b>${skipped?'Answer':'Correct'}.</b> ${st.why}</div>`;
+ $('.ctl').innerHTML=`<button class="pri" id="nx2">${i===S.steps.length-1?'Finish':'Next step'}</button>`;$('#nx2').onclick=next}
+function $$all(){const st=S.steps[i];if(st.kind==='pick')ans(st).forEach(a=>{const e=$(`[data-id="${a}"]`);e&&e.classList.add('ok')});else $(`.opts button[data-n="${st.answer}"]`).classList.add('good')}
+function next(){if(i<S.steps.length-1){i++;render()}else end()}
+function end(){token++;$('.bar i').style.width='100%';const max=S.steps.length*10;const pct=mode==='try'?Math.round(score/max*100):null;
+ app.innerHTML=`<div class="center"><span class="tag">${mode==='try'?'Try me':'Show me'} complete</span>${mode==='try'?`<div class="big" id="cnt">0%</div><p>${pct>=85?'Sharp work. You would hold your own on a real shift.':pct>=60?'Solid. Run it once more without hints to lock it in.':'Good start. Watch Show me once, then try again.'}</p><p class="mu">${wrong} wrong clicks, ${hints} hints used</p>`:`<h1>That is how it is done</h1><p>Now try it yourself with Try me.</p>`}
+ <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" id="again">${mode==='try'?'Try again':'Try me now'}</button><button id="hm">Back to start</button></div>
+ <div style="text-align:left;margin-top:26px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px"><b>Key takeaways</b><ul>${S.takeaways.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`;
+ $('#again').onclick=()=>start('try');$('#hm').onclick=home;
+ if(pct!=null){const el=$('#cnt');let n=0;const t=setInterval(()=>{n+=Math.ceil(pct/30);if(n>=pct){n=pct;clearInterval(t)}el.textContent=n+'%'},30)}}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>start(b.dataset.m));
+home();
+})();
+</script></body></html>
