@@ -16,8 +16,15 @@ footer{text-align:center;color:#8f8f9b;font-size:12px;padding:18px}@keyframes f{
   // The VPS gateway sets cookie crl=1 on the labs landing page (port 80).
   // localStorage is per origin:port, so visitors who already registered there
   // would get the form again on :8081. Treat the cookie as already registered.
-  if (/(^|;\s*)crl=1(;|$)/.test(document.cookie)) return;
-  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  // Demo/test override: ?leadform=show always shows the form, ?leadform=reset
+  // clears the remembered registration first. Normal visitors are unaffected.
+  var LF = null;
+  try { LF = new URLSearchParams(location.search).get("leadform"); } catch (e) {}
+  if (LF === "reset") { try { localStorage.removeItem(KEY); } catch (e) {} }
+  if (LF !== "show" && LF !== "reset") {
+    if (/(^|;\s*)crl=1(;|$)/.test(document.cookie)) return;
+    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  }
 
   var CFG = window.CR_GATE || {};
   var SOURCE = CFG.source || document.title || "CodeRed";
