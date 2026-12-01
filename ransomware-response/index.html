@@ -46,6 +46,18 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:18px}
 
 .top .seg{border-color:#d0d0d6}.top .seg button{color:#111}.top .seg button.on{background:#111;color:#fff}.top .seg button:hover{transform:none}
 .top .nm{padding-left:14px;border-left:1px solid #d0d0d6}
+
+.sev{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid var(--ln)}
+.sev-critical{color:#ff5d6f;border-color:#5c1f28;background:#241014}
+.sev-high{color:#f2b04a;border-color:#5c451f;background:#241b10}
+.sev-medium{color:#7ab8f5;border-color:#1f3a5c;background:#101a24}
+.sev-low{color:#8f8f9b;border-color:#2a2a31;background:#17171b}
+.shiftq{display:flex;gap:7px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--ln)}
+.sq{width:26px;height:26px;border-radius:8px;border:1px solid var(--ln);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--mu)}
+.sq.cur{border-color:var(--red);color:var(--tx)}
+.sq.ok{background:#0f2a1e;border-color:var(--ok);color:var(--ok)}
+.sq.no{background:#2a1013;border-color:var(--red);color:#ff5d6f}
+#shtimer{font-variant-numeric:tabular-nums}
 </style></head><body>
 <div class="top"><img src="data:image/png;base64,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" alt="CodeRed"><span class="nm"></span><span class="sp"></span><span class="seg" id="seg" style="display:none"><button data-m="show">Show me</button><button data-m="try">Try me</button></span></div>
 <div class="bar"><i></i></div><div id="app"></div>
@@ -57,14 +69,16 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let token=0;
 document.title=S.title+' | CodeRed';
 $('.nm').textContent=S.title;
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
-function home(){token++;mode=null;$('.bar i').style.width='0';$('#seg').style.display='none';
+function home(){token++;if(window.__shiftIv){clearInterval(window.__shiftIv);window.__shiftIv=null}mode=null;$('.bar i').style.width='0';$('#seg').style.display='none';
  app.innerHTML=`<div class="center"><span class="tag">${S.level}</span><span class="tag">${S.steps.length} steps</span><span class="tag">about ${Math.max(4,Math.round(S.steps.length*.7))} minutes</span>
  <h1>${S.title}</h1><p>${S.intro}</p>
  <div class="modes"><div class="mode" data-m="show"><h3>Show me</h3><p>Watch an analyst work the case. A cursor points at what matters and explains why.</p></div>
  <div class="mode" data-m="try"><h3>Try me</h3><p>You do the steps. Wrong answers explain themselves, and the Hint button nudges you to the next move.</p></div></div>
  <p class="mu">Tip: do Show me once, then Try me for a score.</p></div>`;
+ if(S.shift&&!document.querySelector('.mode[data-m=shift]')){const mg=app.querySelector('.modes');const sd=document.createElement('div');sd.className='mode';sd.dataset.m='shift';sd.innerHTML=`<h3>Shift mode</h3><p>Triage a ${S.shift.length}-alert queue against the clock. Escalate, watch or close. Score and rank at the end of the shift.</p>`;mg.appendChild(sd)}
+ if(S.shift&&!document.querySelector('#seg button[data-m=shift]')){const sb=document.createElement('button');sb.dataset.m='shift';sb.textContent='Shift';sb.onclick=()=>start('shift');document.getElementById('seg').appendChild(sb)}
  app.querySelectorAll('.mode').forEach(e=>e.onclick=()=>start(e.dataset.m))}
-function start(m){mode=m;i=0;hints=0;wrong=0;score=0;token++;$('#seg').style.display='';
+function start(m){if(m==='shift')return startShift();mode=m;i=0;hints=0;wrong=0;score=0;token++;$('#seg').style.display='';
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  app.innerHTML=`<div class="wrap"><div class="coach"><div class="step"></div><div class="say"></div><div class="opts"></div><div class="fb"></div><div class="row ctl"></div></div>
  <div class="win"><div class="wt"><i></i><i></i><i></i><span class="wtt"></span></div><div class="body"></div><div class="cur" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 2l7 19 3-8 8-3z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg></div></div></div>`;
@@ -123,13 +137,63 @@ function reveal(skipped){locked=true;const st=S.steps[i];
  $('.ctl').innerHTML=`<button class="pri" id="nx2">${i===S.steps.length-1?'Finish':'Next step'}</button>`;$('#nx2').onclick=next}
 function $$all(){const st=S.steps[i];if(st.kind==='pick')ans(st).forEach(a=>{const e=$(`[data-id="${a}"]`);e&&e.classList.add('ok')});else $(`.opts button[data-n="${st.answer}"]`).classList.add('good')}
 function next(){if(i<S.steps.length-1){i++;render()}else end()}
-function end(){token++;$('.bar i').style.width='100%';const max=S.steps.length*10;const pct=mode==='try'?Math.round(score/max*100):null;
+function end(){token++;if(window.__shiftIv){clearInterval(window.__shiftIv);window.__shiftIv=null}$('.bar i').style.width='100%';const max=S.steps.length*10;const pct=mode==='try'?Math.round(score/max*100):null;
  try{var DN=JSON.parse(localStorage.getItem('codered_sim_done_v1')||'{}'),PV=DN[S.slug]||{};DN[S.slug]={mode:mode,pct:Math.max(pct||0,PV.pct||0),ts:Date.now()};localStorage.setItem('codered_sim_done_v1',JSON.stringify(DN))}catch(e){}
  app.innerHTML=`<div class="center"><span class="tag">${mode==='try'?'Try me':'Show me'} complete</span>${mode==='try'?`<div class="big" id="cnt">0%</div><p>${pct>=85?'Sharp work. You would hold your own on a real shift.':pct>=60?'Solid. Run it once more without hints to lock it in.':'Good start. Watch Show me once, then try again.'}</p><p class="mu">${wrong} wrong clicks, ${hints} hints used</p>`:`<h1>That is how it is done</h1><p>Now try it yourself with Try me.</p>`}
  <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" id="again">${mode==='try'?'Try again':'Try me now'}</button><button id="hm">Back to start</button></div>
  <div style="text-align:left;margin-top:26px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px"><b>Key takeaways</b><ul>${S.takeaways.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`;
  $('#again').onclick=()=>start('try');$('#hm').onclick=home;
  if(pct!=null){const el=$('#cnt');let n=0;const t=setInterval(()=>{n+=Math.ceil(pct/30);if(n>=pct){n=pct;clearInterval(t)}el.textContent=n+'%'},30)}}
+function startShift(){
+ mode='shift';token++;const tk=token;$('#seg').style.display='';
+ document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m==='shift'));
+ if(window.__shiftIv){clearInterval(window.__shiftIv);window.__shiftIv=null}
+ let qi=0,sc=0,corr=0,wrongC=0,lock=false,perStart=Date.now();const res=[];
+ let left=7*60;
+ app.innerHTML=`<div class="wrap"><div class="coach"><div class="step" id="shstep"></div><div class="say" id="shsay"></div><div class="opts" id="shopts"></div><div class="fb" id="shfb"></div><div class="row"><span class="mu" id="shscore"></span></div></div>
+ <div class="win"><div class="wt"><i></i><i></i><i></i><span class="wtt">Alert queue &middot; night shift</span><span style="flex:1"></span><span class="wtt" id="shtimer"></span></div><div class="body" id="shbody"></div></div></div>`;
+ const tick=()=>{left--;const e=document.getElementById('shtimer');if(e){const m=Math.max(0,Math.floor(left/60)),s=Math.max(0,left%60);e.textContent='Shift ends in '+m+':'+String(s).padStart(2,'0');e.style.color=left<60?'var(--red)':'var(--mu)'}if(left<=0)endShift(true)};
+ window.__shiftIv=setInterval(()=>{if(tk!==token){clearInterval(window.__shiftIv);window.__shiftIv=null;return}tick()},1000);tick();
+ const scoreEl=()=>{const e=document.getElementById('shscore');if(e)e.textContent='Score '+sc};
+ function renderAlert(){
+  if(tk!==token)return;
+  lock=false;perStart=Date.now();const a=S.shift[qi];
+  $('.bar i').style.width=(qi/S.shift.length*100)+'%';
+  document.getElementById('shstep').textContent='Alert '+(qi+1)+' of '+S.shift.length+' · Shift mode';
+  document.getElementById('shsay').innerHTML='<span class="sev sev-'+a.sev+'">'+a.sev+'</span> <span class="mu">'+a.src+'</span><br><b>'+a.t+'</b>';
+  const o=document.getElementById('shopts');o.innerHTML='';
+  [['escalate','Escalate to IR'],['watch','Watch and verify'],['close','Close as noise']].forEach(([v,label])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>verdict(v,b);o.appendChild(b)});
+  document.getElementById('shfb').innerHTML='';scoreEl();
+  const b=document.getElementById('shbody');
+  b.innerHTML='<div class="shiftq">'+S.shift.map((x,n)=>'<span class="sq'+(n===qi?' cur':'')+(res[n]?(res[n].ok?' ok':' no'):'')+'">'+(n+1)+'</span>').join('')+'</div>'
+   +a.lines.map((l,n)=>'<div class="it"><span class="n">'+(n+1)+'</span><span>'+String(l).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span></div>').join('')}
+ function verdict(v,btn){
+  if(lock||tk!==token)return;lock=true;
+  const a=S.shift[qi];
+  if(v===a.v){const bonus=(Date.now()-perStart)<20000?40:0;sc+=100+bonus;corr++;res[qi]={ok:true};
+   btn.classList.add('good');document.getElementById('shfb').innerHTML='<div class="why"><b>Right call +'+(100+bonus)+'.</b> '+a.why+'</div>';
+   setTimeout(()=>{if(tk!==token)return;qi++;qi<S.shift.length?renderAlert():endShift(false)},1500)}
+  else{sc=Math.max(0,sc-30);wrongC++;res[qi]={ok:false,got:v};
+   btn.classList.add('bad');document.getElementById('shfb').innerHTML='<div class="msg"><b>Wrong call, -30.</b> '+a.why+'</div>';
+   setTimeout(()=>{if(tk!==token)return;qi++;qi<S.shift.length?renderAlert():endShift(false)},2600)}
+  scoreEl()}
+ function endShift(timed){
+  if(tk!==token)return;token++;
+  if(window.__shiftIv){clearInterval(window.__shiftIv);window.__shiftIv=null}
+  $('.bar i').style.width='100%';
+  const worked=corr+wrongC,acc=worked?Math.round(corr/worked*100):0;
+  const rank=worked===0?'No alerts worked.':acc>=90?'Tier 2 material. Calm and precise.':acc>=70?'Solid Tier 1. Keep the pace up.':acc>=50?'Getting there. Review the misses below.':'Rough shift. Run the story mode, then come back.';
+  let best=null;try{best=JSON.parse(localStorage.getItem('codered_shift_best')||'null')}catch(e){}
+  const isBest=!best||sc>best.score;if(isBest){try{localStorage.setItem('codered_shift_best',JSON.stringify({score:sc,acc:acc,ts:Date.now()}))}catch(e){}}
+  const misses=res.map((r,n)=>({r:r,a:S.shift[n],n:n})).filter(x=>x.r&&!x.r.ok);
+  const unworked=S.shift.length-worked;
+  app.innerHTML=`<div class="center"><span class="tag">Shift complete${timed?' · time up':''}</span><div class="big" id="cnt">0</div><p>${rank}</p>
+  <p class="mu">${corr} right, ${wrongC} wrong${unworked?', '+unworked+' unworked':''} · accuracy ${acc}%${isBest&&worked?' · new personal best':best?' · best '+best.score:''}</p>
+  <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" id="again">Run the shift again</button><button id="hm">Back to start</button></div>
+  ${misses.length?'<div style="text-align:left;margin-top:26px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px"><b>Review your misses</b><ul>'+misses.map(x=>'<li><b>Alert '+(x.n+1)+':</b> '+x.a.t+'. Correct call: <b>'+x.a.v+'</b>. '+x.a.why+'</li>').join('')+'</ul></div>':''}</div>`;
+  $('#again').onclick=startShift;$('#hm').onclick=home;
+  const el=$('#cnt');let n=0;const t=setInterval(()=>{n+=Math.ceil(sc/30)||1;if(n>=sc){n=sc;clearInterval(t)}el.textContent=n},30)}
+ renderAlert()}
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>start(b.dataset.m));
 home();
 })();
