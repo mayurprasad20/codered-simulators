@@ -75,7 +75,7 @@ function home(){token++;if(window.__shiftIv){clearInterval(window.__shiftIv);win
  <div class="modes"><div class="mode" data-m="show"><h3>Show me</h3><p>Watch an analyst work the case. A cursor points at what matters and explains why.</p></div>
  <div class="mode" data-m="try"><h3>Try me</h3><p>You do the steps. Wrong answers explain themselves, and the Hint button nudges you to the next move.</p></div></div>
  <p class="mu">Tip: do Show me once, then Try me for a score.</p></div>`;
- if(S.shift&&!document.querySelector('.mode[data-m=shift]')){const mg=app.querySelector('.modes');const sd=document.createElement('div');sd.className='mode';sd.dataset.m='shift';sd.innerHTML=`<h3>Shift mode</h3><p>Triage a ${S.shift.length}-alert queue against the clock. Escalate, watch or close. Score and rank at the end of the shift.</p>`;mg.appendChild(sd)}
+ if(S.shift&&!document.querySelector('.mode[data-m=shift]')){const mg=app.querySelector('.modes');const sd=document.createElement('div');sd.className='mode';sd.dataset.m='shift';sd.innerHTML=`<h3>Shift mode</h3><p>Triage a 12-alert queue against the clock. Escalate, watch or close. Score and rank at the end of the shift.</p>`;mg.appendChild(sd)}
  if(S.shift&&!document.querySelector('#seg button[data-m=shift]')){const sb=document.createElement('button');sb.dataset.m='shift';sb.textContent='Shift';sb.onclick=()=>start('shift');document.getElementById('seg').appendChild(sb)}
  app.querySelectorAll('.mode').forEach(e=>e.onclick=()=>start(e.dataset.m))}
 function start(m){if(m==='shift')return startShift();mode=m;i=0;hints=0;wrong=0;score=0;token++;$('#seg').style.display='';
@@ -149,6 +149,8 @@ function startShift(){
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m==='shift'));
  if(window.__shiftIv){clearInterval(window.__shiftIv);window.__shiftIv=null}
  let qi=0,sc=0,corr=0,wrongC=0,lock=false,perStart=Date.now();const res=[];
+ const set=S.shift.slice();for(let n=set.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));const tmp=set[n];set[n]=set[j];set[j]=tmp}
+ set.splice(12);window.__shiftSet=set;
  let left=7*60;
  app.innerHTML=`<div class="wrap"><div class="coach"><div class="step" id="shstep"></div><div class="say" id="shsay"></div><div class="opts" id="shopts"></div><div class="fb" id="shfb"></div><div class="row"><span class="mu" id="shscore"></span></div></div>
  <div class="win"><div class="wt"><i></i><i></i><i></i><span class="wtt">Alert queue &middot; night shift</span><span style="flex:1"></span><span class="wtt" id="shtimer"></span></div><div class="body" id="shbody"></div></div></div>`;
@@ -157,25 +159,25 @@ function startShift(){
  const scoreEl=()=>{const e=document.getElementById('shscore');if(e)e.textContent='Score '+sc};
  function renderAlert(){
   if(tk!==token)return;
-  lock=false;perStart=Date.now();const a=S.shift[qi];
-  $('.bar i').style.width=(qi/S.shift.length*100)+'%';
-  document.getElementById('shstep').textContent='Alert '+(qi+1)+' of '+S.shift.length+' · Shift mode';
+  lock=false;perStart=Date.now();const a=set[qi];
+  $('.bar i').style.width=(qi/set.length*100)+'%';
+  document.getElementById('shstep').textContent='Alert '+(qi+1)+' of '+set.length+' · Shift mode';
   document.getElementById('shsay').innerHTML='<span class="sev sev-'+a.sev+'">'+a.sev+'</span> <span class="mu">'+a.src+'</span><br><b>'+a.t+'</b>';
   const o=document.getElementById('shopts');o.innerHTML='';
   [['escalate','Escalate to IR'],['watch','Watch and verify'],['close','Close as noise']].forEach(([v,label])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>verdict(v,b);o.appendChild(b)});
   document.getElementById('shfb').innerHTML='';scoreEl();
   const b=document.getElementById('shbody');
-  b.innerHTML='<div class="shiftq">'+S.shift.map((x,n)=>'<span class="sq'+(n===qi?' cur':'')+(res[n]?(res[n].ok?' ok':' no'):'')+'">'+(n+1)+'</span>').join('')+'</div>'
+  b.innerHTML='<div class="shiftq">'+set.map((x,n)=>'<span class="sq'+(n===qi?' cur':'')+(res[n]?(res[n].ok?' ok':' no'):'')+'">'+(n+1)+'</span>').join('')+'</div>'
    +a.lines.map((l,n)=>'<div class="it"><span class="n">'+(n+1)+'</span><span>'+String(l).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span></div>').join('')}
  function verdict(v,btn){
   if(lock||tk!==token)return;lock=true;
-  const a=S.shift[qi];
+  const a=set[qi];
   if(v===a.v){const bonus=(Date.now()-perStart)<20000?40:0;sc+=100+bonus;corr++;res[qi]={ok:true};
    btn.classList.add('good');document.getElementById('shfb').innerHTML='<div class="why"><b>Right call +'+(100+bonus)+'.</b> '+a.why+'</div>';
-   setTimeout(()=>{if(tk!==token)return;qi++;qi<S.shift.length?renderAlert():endShift(false)},1500)}
+   setTimeout(()=>{if(tk!==token)return;qi++;qi<set.length?renderAlert():endShift(false)},1500)}
   else{sc=Math.max(0,sc-30);wrongC++;res[qi]={ok:false,got:v};
    btn.classList.add('bad');document.getElementById('shfb').innerHTML='<div class="msg"><b>Wrong call, -30.</b> '+a.why+'</div>';
-   setTimeout(()=>{if(tk!==token)return;qi++;qi<S.shift.length?renderAlert():endShift(false)},2600)}
+   setTimeout(()=>{if(tk!==token)return;qi++;qi<set.length?renderAlert():endShift(false)},2600)}
   scoreEl()}
  function endShift(timed){
   if(tk!==token)return;token++;
@@ -185,8 +187,8 @@ function startShift(){
   const rank=worked===0?'No alerts worked.':acc>=90?'Tier 2 material. Calm and precise.':acc>=70?'Solid Tier 1. Keep the pace up.':acc>=50?'Getting there. Review the misses below.':'Rough shift. Run the story mode, then come back.';
   let best=null;try{best=JSON.parse(localStorage.getItem('codered_shift_best')||'null')}catch(e){}
   const isBest=!best||sc>best.score;if(isBest){try{localStorage.setItem('codered_shift_best',JSON.stringify({score:sc,acc:acc,ts:Date.now()}))}catch(e){}}
-  const misses=res.map((r,n)=>({r:r,a:S.shift[n],n:n})).filter(x=>x.r&&!x.r.ok);
-  const unworked=S.shift.length-worked;
+  const misses=res.map((r,n)=>({r:r,a:set[n],n:n})).filter(x=>x.r&&!x.r.ok);
+  const unworked=set.length-worked;
   app.innerHTML=`<div class="center"><span class="tag">Shift complete${timed?' · time up':''}</span><div class="big" id="cnt">0</div><p>${rank}</p>
   <p class="mu">${corr} right, ${wrongC} wrong${unworked?', '+unworked+' unworked':''} · accuracy ${acc}%${isBest&&worked?' · new personal best':best?' · best '+best.score:''}</p>
   <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" id="again">Run the shift again</button><button id="hm">Back to start</button></div>
