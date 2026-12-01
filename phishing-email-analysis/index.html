@@ -187,12 +187,18 @@ function startShift(){
   const rank=worked===0?((S.shiftText||{}).rank?S.shiftText.rank[0]:'No alerts worked.'):(function(){const r=(S.shiftText||{}).rank;return r?(acc>=90?r[1]:acc>=70?r[2]:acc>=50?r[3]:r[4]):(acc>=90?'Tier 2 material. Calm and precise.':acc>=70?'Solid Tier 1. Keep the pace up.':acc>=50?'Getting there. Review the misses below.':'Rough shift. Run the story mode, then come back.')})();
   let best=null;try{best=JSON.parse(localStorage.getItem('codered_shift_best_phish')||'null')}catch(e){}
   const isBest=!best||sc>best.score;if(isBest){try{localStorage.setItem('codered_shift_best_phish',JSON.stringify({score:sc,acc:acc,ts:Date.now()}))}catch(e){}}
+  const wkey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const WK='codered_shift_best_phish_week',wnow=wkey();let wd=null;try{wd=JSON.parse(localStorage.getItem(WK)||'null')}catch(e){}
+  if(!wd||wd.wk!==wnow)wd={wk:wnow,runs:[]};
+  if(worked){wd.runs.push({s:sc,a:acc,t:Date.now()});wd.runs.sort((x,y)=>y.s-x.s);wd.runs=wd.runs.slice(0,5)}
+  try{localStorage.setItem(WK,JSON.stringify(wd))}catch(e){}
+  const board=wd.runs.length?'<div style="text-align:left;margin-top:26px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px"><b>Your top runs this week</b> <span class="mu">(week of '+wnow+', resets Monday, this device)</span><ol style="margin:8px 0 0;padding-left:22px">'+wd.runs.map(r=>'<li>'+r.s+' pts &middot; '+r.a+'% accuracy</li>').join('')+'</ol></div>':'';
   const misses=res.map((r,n)=>({r:r,a:set[n],n:n})).filter(x=>x.r&&!x.r.ok);
   const unworked=set.length-worked;
   app.innerHTML=`<div class="center"><span class="tag">Shift complete${timed?' · time up':''}</span><div class="big" id="cnt">0</div><p>${rank}</p>
   <p class="mu">${corr} right, ${wrongC} wrong${unworked?', '+unworked+' unworked':''} · accuracy ${acc}%${isBest&&worked?' · new personal best':best?' · best '+best.score:''}</p>
   <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" id="again">Run the shift again</button><button id="hm">Back to start</button></div>
-  ${misses.length?'<div style="text-align:left;margin-top:26px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px"><b>Review your misses</b><ul>'+misses.map(x=>'<li><b>'+((S.shiftText||{}).noun||'Alert')+' '+(x.n+1)+':</b> '+x.a.t+'. Correct call: <b>'+((S.shiftLabels||[]).filter(l=>l[0]===x.a.v)[0]||[0,x.a.v])[1]+'</b>. '+x.a.why+'</li>').join('')+'</ul></div>':''}</div>`;
+  ${board}${misses.length?'<div style="text-align:left;margin-top:26px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px"><b>Review your misses</b><ul>'+misses.map(x=>'<li><b>'+((S.shiftText||{}).noun||'Alert')+' '+(x.n+1)+':</b> '+x.a.t+'. Correct call: <b>'+((S.shiftLabels||[]).filter(l=>l[0]===x.a.v)[0]||[0,x.a.v])[1]+'</b>. '+x.a.why+'</li>').join('')+'</ul></div>':''}</div>`;
   $('#again').onclick=startShift;$('#hm').onclick=home;
   const el=$('#cnt');let n=0;const t=setInterval(()=>{n+=Math.ceil(sc/30)||1;if(n>=sc){n=sc;clearInterval(t)}el.textContent=n},30)}
  renderAlert()}
