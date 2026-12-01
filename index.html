@@ -208,22 +208,37 @@ footer{text-align:center;color:#8f8f9b;font-size:12px;padding:18px}@keyframes f{
       simulator: SOURCE,
       page: location.href
     };
-    fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(payload)
-    }).then(function (r) { return r.json(); }).then(function (data) {
-      if (data && data.success) {
-        try { localStorage.setItem(KEY, JSON.stringify({ name: name, email: email, ts: Date.now() })); } catch (e) {}
-        document.getElementById("crg-card").innerHTML =
-          '<div class="crg-ok"><div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>'
-          + '<h1>You are in</h1><p class="crg-sub">Loading your simulator...</p></div>';
-        setTimeout(closeGate, 1100);
-      } else {
-        throw new Error((data && data.message) || "Submission failed");
-      }
+    // Resilient submit: web3forms occasionally answers a valid lead with a
+    // non-JSON or non-200 response (rate limiting, edge hiccups). Retry twice
+    // with a pause before showing an error, and surface the server's message.
+    function attempt(retriesLeft) {
+      return fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.text().then(function (t) {
+          var data = null;
+          try { data = JSON.parse(t); } catch (e) {}
+          if (r.ok && data && data.success) return data;
+          throw new Error((data && data.message) || ("Server responded " + r.status));
+        });
+      }).catch(function (e) {
+        if (retriesLeft > 0) {
+          return new Promise(function (res) { setTimeout(res, 3000); }).then(function () { return attempt(retriesLeft - 1); });
+        }
+        throw e;
+      });
+    }
+    attempt(2).then(function () {
+      try { localStorage.setItem(KEY, JSON.stringify({ name: name, email: email, ts: Date.now() })); } catch (e) {}
+      document.getElementById("crg-card").innerHTML =
+        '<div class="crg-ok"><div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>'
+        + '<h1>You are in</h1><p class="crg-sub">Loading your simulator...</p></div>';
+      setTimeout(closeGate, 1100);
     }).catch(function (e) {
-      err.textContent = "Could not submit just now. Check your connection and try again.";
+      err.textContent = "Could not submit just now. Check your connection and try again."
+        + (e && e.message && e.message !== "Failed to fetch" ? " (" + e.message + ")" : "");
       err.style.display = "block";
       btn.disabled = false;
       btn.textContent = "Start the simulator";
