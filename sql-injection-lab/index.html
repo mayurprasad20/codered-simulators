@@ -1,0 +1,449 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CodeRed Simulator</title><style>:root{--bg:#0a0a0b;--p:#131316;--p2:#1a1a1f;--ln:#2a2a31;--tx:#ececf0;--mu:#8f8f9b;--red:#e5233b;--ok:#3ecf8e;--am:#f2b04a}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,"Segoe UI",Inter,Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:14px;padding:10px 22px;background:#fff;color:#111;flex-wrap:wrap}
+.top img{height:34px;display:block}
+.top .nm{font-weight:600}.top .sp{flex:1}.top .tg{color:var(--mu);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;padding:7px 14px}.seg button.on{background:var(--tx);color:#000;font-weight:600}
+button{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:8px 14px;cursor:pointer;transition:.15s}
+button:hover{border-color:#55555f;transform:translateY(-1px)}button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}button:disabled{opacity:.35;cursor:default;transform:none}
+.bar{height:3px;background:var(--ln)}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .5s ease}
+.wrap{flex:1;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;padding:18px 22px;max-width:1500px;width:100%;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.coach{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;align-self:start;position:sticky;top:12px}
+.step{color:var(--mu);font-size:12px;letter-spacing:.8px;text-transform:uppercase}
+.say{font-size:16px;min-height:72px}.say b{color:#fff}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{text-align:left;padding:10px 12px}.opts button.good{border-color:var(--ok);background:#0f2a1e}.opts button.bad{border-color:var(--red);animation:shake .35s}.opts button.glow{box-shadow:0 0 0 2px var(--red);animation:pulse 1s infinite}
+.hintbox{border-left:3px solid var(--am);background:#1d1810;padding:8px 12px;border-radius:6px;font-size:14px;animation:fade .3s}
+.why{border-left:3px solid var(--ok);background:#0e1f17;padding:8px 12px;border-radius:6px;font-size:14px;animation:fade .3s}
+.msg{border-left:3px solid var(--red);background:#1f1012;padding:8px 12px;border-radius:6px;font-size:14px;animation:fade .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mu{color:var(--mu);font-size:13px}
+.win{background:var(--p);border:1px solid var(--ln);border-radius:14px;overflow:hidden;position:relative;min-height:340px;align-self:start}
+.wt{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--ln);background:var(--p2);font-size:13px;color:var(--mu)}
+.wt i{width:9px;height:9px;border-radius:50%;background:#3a3a43;display:inline-block}
+.body{padding:8px 0;animation:fade .35s;position:relative}
+.it{display:flex;gap:12px;padding:5px 16px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-left:3px solid transparent;word-break:break-word}
+.it .k{color:var(--mu);min-width:92px;flex:none}.it .n{color:#55555f;min-width:26px;flex:none;text-align:right}
+.it.pk{cursor:pointer}.it.pk:hover{background:#1c1c22}
+.it.ok{background:#0f2a1e;border-left-color:var(--ok)}.it.no{background:#2a1013;border-left-color:var(--red);animation:shake .35s}.it.glow{background:#2b1418;border-left-color:var(--red);animation:pulse 1s infinite}
+.tb{width:100%;border-collapse:collapse;font:13px ui-monospace,Menlo,Consolas,monospace}.tb th{color:var(--mu);text-align:left;padding:6px 12px;border-bottom:1px solid var(--ln);font-weight:500}
+.tb td{padding:6px 12px;border-bottom:1px solid #1d1d23}.tb tr.pk{cursor:pointer}.tb tr.pk:hover{background:#1c1c22}
+.tb tr.ok td{background:#0f2a1e}.tb tr.no td{background:#2a1013}.tb tr.glow td{background:#2b1418}
+.cur{position:absolute;width:22px;height:22px;pointer-events:none;z-index:9;transition:left .9s cubic-bezier(.4,.1,.2,1),top .9s cubic-bezier(.4,.1,.2,1);filter:drop-shadow(0 2px 4px #000)}
+.cur svg{width:22px;height:22px}
+.center{max-width:720px;margin:6vh auto;padding:0 22px;text-align:center;animation:fade .5s}
+.center h1{font-size:34px;margin:10px 0}.center p{color:var(--mu)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}@media(max-width:600px){.modes{grid-template-columns:1fr}}
+.mode{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:20px;text-align:left;cursor:pointer;transition:.2s}.mode:hover{border-color:var(--red);transform:translateY(-3px)}
+.mode h3{margin:0 0 6px;font-size:18px}.mode p{margin:0;font-size:14px}
+.big{font-size:64px;font-weight:800;letter-spacing:-2px}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:18px}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(229,35,59,.25)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mu);margin:0 4px}
+
+.top .seg{border-color:#d0d0d6}.top .seg button{color:#111}.top .seg button.on{background:#111;color:#fff}.top .seg button:hover{transform:none}
+.top .nm{padding-left:14px;border-left:1px solid #d0d0d6}
+
+.sev{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid var(--ln)}
+.sev-critical{color:#ff5d6f;border-color:#5c1f28;background:#241014}
+.sev-high{color:#f2b04a;border-color:#5c451f;background:#241b10}
+.sev-medium{color:#7ab8f5;border-color:#1f3a5c;background:#101a24}
+.sev-low{color:#8f8f9b;border-color:#2a2a31;background:#17171b}
+.shiftq{display:flex;gap:7px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--ln)}
+.sq{width:26px;height:26px;border-radius:8px;border:1px solid var(--ln);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--mu)}
+.sq.cur{border-color:var(--red);color:var(--tx)}
+.sq.ok{background:#0f2a1e;border-color:var(--ok);color:var(--ok)}
+.sq.no{background:#2a1013;border-color:var(--red);color:#ff5d6f}
+#shtimer{font-variant-numeric:tabular-nums}
+</style></head><body>
+<div class="top"><img src="data:image/png;base64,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" alt="CodeRed"><span class="nm"></span><span class="sp"></span><span class="seg" id="seg" style="display:none"><button data-m="show">Show me</button><button data-m="try">Try me</button></span></div>
+<div class="bar"><i></i></div><div id="app"></div>
+<footer>One Platform, All of Cyber Education &middot; coderedpro.com &middot; Fictional scenario for training</footer>
+<script>window.SIM={"title": "SQL Injection Lab: Break the Login", "level": "Intermediate", "intro": "Kestrel Freight's customer portal builds its SQL from user input. Probe the login and the search page, bypass the login, map the database, and then fix it. Everything here is a fictional app for training. Only test systems you own or have permission to test.", "takeaways": ["A stray quote that breaks the page is the first sign of injection.", "-- and OR 1=1 turn a login check into a bypass.", "UNION needs the same column count, and information_schema maps the whole database.", "Blind injection works with true or false answers and timing, even when nothing shows.", "Fix the cause with parameterised queries. Limit the database account and hide raw errors as backup."], "steps": [{"kind": "pick", "say": "Welcome to Kestrel Freight's customer portal. Its login code is below. Click the line that makes it injectable.", "answer": ["c3"], "why": "The query is built by pasting user input straight into the SQL text. Anything the user types becomes part of the query, so the database cannot tell data from code. That one line is the whole vulnerability.", "hints": ["Which line builds the SQL string?", "Look for variables dropped inside the quotes."], "art": {"title": "login.php (Kestrel Freight customer portal)", "items": [{"id": "c1", "t": "$user = $_POST['username'];"}, {"id": "c2", "t": "$pass = $_POST['password'];"}, {"id": "c3", "t": "$sql = \"SELECT id, role FROM users WHERE username = '$user' AND password = '$pass'\";"}, {"id": "c4", "t": "$row = $db->query($sql)->fetch();"}, {"id": "c5", "t": "if ($row) { login($row); }"}]}, "wrongMsg": {"c1": "Reading input is normal. The problem is what happens to it next.", "c2": "Reading input is normal. Look at where it ends up.", "c4": "Running a query is fine. It depends on what was in the query.", "c5": "Checking the result is fine."}}, {"kind": "pick", "say": "Test the username box. Click the input that tells you the login might be injectable.", "answer": ["i2"], "why": "A single quote closes the string early. If the page breaks or shows a database error, the input is reaching the query unchanged. That is the green light.", "hints": ["Which input would break the quote pairing?"], "art": {"title": "Test inputs and what the page did", "items": [{"id": "i1", "t": "alice  ->  Invalid username or password", "k": "Normal"}, {"id": "i2", "t": "alice'  ->  500 error: You have an error in your SQL syntax near '''", "k": "Quote"}, {"id": "i3", "t": "alice123  ->  Invalid username or password", "k": "Normal"}, {"id": "i4", "t": "Alice Smith  ->  Invalid username or password", "k": "Normal"}]}, "wrongMsg": {"i1": "That is a normal failed login.", "i3": "A normal failed login again.", "i4": "Spaces and capitals do not change SQL structure."}}, {"kind": "choice", "say": "You type admin'-- in the username box and anything in the password. The query becomes: SELECT id, role FROM users WHERE username = 'admin'--' AND password = 'x'. What happens?", "options": ["Everything after -- is a comment, so the password is never checked and you are logged in as admin", "The database rejects the quote and shows an error", "Nothing, the quote is escaped", "The password is checked as usual"], "answer": 0, "why": "-- starts a comment in SQL. The password condition disappears, so the query only asks for the user called admin. This is the classic login bypass.", "hints": ["What does -- do in SQL?"], "wrongMsg": {"1": "The quote is now balanced, so there is no syntax error.", "2": "Nothing escapes it. That is the problem.", "3": "The comment removed it."}, "art": {"title": "Login query after your input", "items": [{"id": "a1", "t": "SELECT id, role FROM users", "k": "Query"}, {"id": "a2", "t": "WHERE username = 'admin'--' AND password = 'x'", "k": "Query"}]}}, {"kind": "pick", "say": "Click the part of the final query that the database no longer reads.", "answer": ["q3"], "why": "The comment marker hides everything to its right, including the password check. The attacker never needed the password.", "hints": ["Comments are ignored."], "art": {"title": "Query after injecting admin'--", "items": [{"id": "q1", "t": "SELECT id, role FROM users", "k": "Run"}, {"id": "q2", "t": "WHERE username = 'admin'", "k": "Run"}, {"id": "q3", "t": "-- ' AND password = 'x'", "k": "Ignored"}]}, "wrongMsg": {"q1": "This part still runs.", "q2": "This part still runs. It is why you land in the admin account."}}, {"kind": "choice", "say": "No admin name known. You type ' OR '1'='1 in both boxes. Why does that log you in?", "options": ["1=1 is always true, so the WHERE clause matches every user and the app takes the first row", "The database treats it as a password reset", "It crashes the login so the app lets everyone in", "It guesses the real password"], "answer": 0, "why": "Adding OR with a condition that is always true makes the filter match every row. Apps that just take the first row often log you in as the first account, usually an admin.", "hints": ["What is true for every row in the table?"], "wrongMsg": {"1": "No reset feature is involved.", "2": "The query works, it just returns too much.", "3": "Nothing is guessed, the condition is always true."}, "art": {"title": "Login query after ' OR '1'='1", "items": [{"id": "a1", "t": "SELECT id, role FROM users", "k": "Query"}, {"id": "a2", "t": "WHERE username = '' OR '1'='1' AND password = '' OR '1'='1'", "k": "Query"}]}}, {"kind": "choice", "say": "Now the shipment search page: /track?ref=KF1042. The results show 4 columns. You want to add your own data with UNION SELECT. What must be true first?", "options": ["Your UNION must return the same number of columns as the original query", "Your UNION must be written in capitals", "The page must use HTTPS", "You must be logged in as admin"], "answer": 0, "why": "UNION joins two result sets, and both need the same column count with compatible types. So the first job is to find how many columns the original query returns.", "hints": ["UNION stacks two tables. What has to match?"], "wrongMsg": {"1": "SQL is case-insensitive.", "2": "HTTPS does not matter to the SQL.", "3": "Not needed, that is the point of the attack."}, "art": {"title": "Shipment search: /track?ref=KF1042", "items": [{"id": "a1", "t": "Shipment KF1042 | Mumbai | In transit | 12 Dec", "k": "Row"}, {"id": "a2", "t": "Original query returns 4 columns: id, ref, origin, status", "k": "Info"}]}}, {"kind": "pick", "say": "You try ORDER BY 1, 2, 3 and so on. Click the first request that fails. That tells you how many columns there are.", "answer": ["o5"], "why": "ORDER BY 5 fails because there is no fifth column, so the query has 4 columns. This is the standard way to count columns without seeing the code.", "hints": ["The last working number is the column count."], "art": {"title": "/track?ref=KF1042' ORDER BY n--", "cols": ["Payload", "Response"], "items": [{"id": "o1", "cells": ["ORDER BY 1--", "200 results shown"]}, {"id": "o2", "cells": ["ORDER BY 2--", "200 results shown"]}, {"id": "o3", "cells": ["ORDER BY 3--", "200 results shown"]}, {"id": "o4", "cells": ["ORDER BY 4--", "200 results shown"]}, {"id": "o5", "cells": ["ORDER BY 5--", "500 Unknown column '5' in 'order clause'"]}]}, "wrongMsg": {"o1": "This one worked.", "o2": "This one worked.", "o3": "This one worked.", "o4": "This one worked. The first failure is the next row."}}, {"kind": "pick", "say": "The query has 4 columns. Click the payload that is a valid UNION for it.", "answer": ["u3"], "why": "A UNION needs exactly 4 columns. NULL fits any type, so it is the safest filler while you test which columns show on the page.", "hints": ["Count the values after SELECT."], "art": {"title": "Candidate payloads", "items": [{"id": "u1", "t": "KF1042' UNION SELECT NULL,NULL--", "k": "2 columns"}, {"id": "u2", "t": "KF1042' UNION SELECT NULL,NULL,NULL--", "k": "3 columns"}, {"id": "u3", "t": "KF1042' UNION SELECT NULL,NULL,NULL,NULL--", "k": "4 columns"}, {"id": "u4", "t": "KF1042' UNION SELECT NULL,NULL,NULL,NULL,NULL--", "k": "5 columns"}]}, "wrongMsg": {"u1": "Only 2 columns. The count must match.", "u2": "Only 3 columns. The count must match.", "u4": "5 columns is one too many."}}, {"kind": "choice", "say": "UNION works. To list the tables in the database, where do you look?", "options": ["information_schema.tables", "/etc/passwd", "The robots.txt file", "The browser cookies"], "answer": 0, "why": "Most databases keep a built-in catalog of their own tables and columns. information_schema is that catalog, so injection lets an attacker map the whole database.", "hints": ["The database describes itself in a system schema."], "wrongMsg": {"1": "That is a file on the server, not the database catalog.", "2": "robots.txt is a web file.", "3": "Cookies live in the browser."}, "art": {"title": "Database catalog", "items": [{"id": "a1", "t": "information_schema.tables: every table name", "k": "Catalog"}, {"id": "a2", "t": "information_schema.columns: every column name", "k": "Catalog"}, {"id": "a3", "t": "Readable by the app's own database account", "k": "Note"}]}}, {"kind": "pick", "say": "The page now prints the table names. Click the table most worth stealing.", "answer": ["t3"], "why": "The users table holds accounts and password hashes. That is what turns one injection into account takeover everywhere the passwords are reused.", "hints": ["Where would accounts live?"], "art": {"title": "UNION result: tables in kestrel_db", "cols": ["Table", "Rows"], "items": [{"id": "t1", "cells": ["shipments", "18,204"]}, {"id": "t2", "cells": ["depots", "41"]}, {"id": "t3", "cells": ["users", "3,912"]}, {"id": "t4", "cells": ["rate_cards", "27"]}]}, "wrongMsg": {"t1": "Useful data, but not credentials.", "t2": "Public business data.", "t4": "Pricing, not credentials."}}, {"kind": "pick", "say": "A UNION on the users table returns this. Click the password hash that is cheapest to crack.", "answer": ["h2"], "why": "A plain 32-character MD5 with no salt can be cracked in seconds with a wordlist. bcrypt is deliberately slow and salted. Storing weak hashes doubles the damage of an injection.", "hints": ["Which one is a fast, unsalted hash?", "bcrypt hashes start with $2."], "art": {"title": "users: username and password hash", "cols": ["Username", "Hash"], "items": [{"id": "h1", "cells": ["admin", "$2y$12$Q1xZ...kT9u (bcrypt)"]}, {"id": "h2", "cells": ["ops.lead", "5f4dcc3b5aa765d61d8327deb882cf99 (MD5)"]}, {"id": "h3", "cells": ["billing", "$2y$12$7mVd...pL0e (bcrypt)"]}]}, "wrongMsg": {"h1": "bcrypt is slow on purpose. Look for the weak one.", "h3": "bcrypt again. Look for the fast hash."}}, {"kind": "choice", "say": "A different page, /newsletter?id=9, shows only 'You are subscribed' or nothing. No data, no errors. The payload id=9 AND 1=1 shows the message and id=9 AND 1=2 does not. What is this?", "options": ["Boolean-based blind SQL injection", "A broken page", "Cross-site scripting", "A denial of service"], "answer": 0, "why": "The page leaks one bit of information: true or false. By asking true or false questions, an attacker can pull out data one character at a time. It is slow but works with nothing visible.", "hints": ["The page reacts to true and false."], "wrongMsg": {"1": "It reacts exactly to the logic you inject, so it is not broken.", "2": "No script runs in a browser here.", "3": "Nothing is overloaded."}, "art": {"title": "Newsletter page: /newsletter?id=9", "items": [{"id": "a1", "t": "id=9 AND 1=1  ->  You are subscribed", "k": "True"}, {"id": "a2", "t": "id=9 AND 1=2  ->  (blank page)", "k": "False"}]}}, {"kind": "pick", "say": "No visible difference at all this time. Click the response that proves the injection using time.", "answer": ["w2"], "why": "A time-based payload tells the database to sleep if a condition is true. A 5-second delay proves the condition ran, even when the page looks the same. This is time-based blind injection.", "hints": ["Look at the response times."], "art": {"title": "/search?q=... timing tests", "cols": ["Payload", "Time"], "items": [{"id": "w1", "cells": ["q=shoes", "0.21 s"]}, {"id": "w2", "cells": ["q=shoes' AND IF(1=1,SLEEP(5),0)--", "5.23 s"]}, {"id": "w3", "cells": ["q=shoes' AND IF(1=2,SLEEP(5),0)--", "0.20 s"]}]}, "wrongMsg": {"w1": "A normal request with no payload.", "w3": "The condition was false, so no delay. The contrast is what matters, but the delay row is the proof."}}, {"kind": "choice", "say": "Which rewrite of the Kestrel login code actually fixes the vulnerability?", "options": ["$stmt = $db->prepare(\"SELECT id, role FROM users WHERE username = ?\"); $stmt->execute([$user]);", "$user = str_replace(\"'\", \"\", $user);", "$sql = \"... '\" . strtoupper($user) . \"' ...\";", "if (strlen($user) < 20) { run query }"], "answer": 0, "why": "A prepared statement sends the query and the data separately. The database treats the input only as data, whatever characters it contains. Stripping quotes or limiting length is easy to bypass.", "hints": ["Which one separates the code from the data?"], "wrongMsg": {"1": "Blocklists miss encodings and other tricks.", "2": "Changing the case does not change the structure.", "3": "Short payloads like ' OR 1=1-- still fit."}, "art": {"title": "The vulnerable line", "items": [{"id": "a1", "t": "$sql = \"SELECT id, role FROM users WHERE username = '$user' AND password = '$pass'\";"}]}}, {"kind": "pick", "say": "Click every defence that really helps against SQL injection.", "answer": ["d1", "d2", "d4"], "why": "Parameterised queries remove the root cause. A least-privilege database account limits what a successful injection can touch. Hiding raw errors takes away easy feedback. Blocklisting words and escaping only quotes are fragile, and a WAF is a safety net, not a fix.", "hints": ["Three of the five are solid.", "Fix the cause, limit the damage, reduce the feedback."], "art": {"title": "Defence checklist", "items": [{"id": "d1", "t": "Parameterised queries (prepared statements) everywhere"}, {"id": "d2", "t": "Database account with only the rights the app needs"}, {"id": "d3", "t": "Block the words UNION and SELECT in the input"}, {"id": "d4", "t": "Generic error pages instead of raw SQL errors"}, {"id": "d5", "t": "Escape single quotes only"}]}, "wrongMsg": {"d3": "Attackers use comments, case changes and encodings to get past word lists.", "d5": "Numbers, other quotes and encodings still get through."}}, {"kind": "choice", "say": "Your team uses an ORM but one report builds SQL with f\"... {name} ...\" and runs it raw. Is it safe?", "options": ["No. Raw string-built SQL is injectable even inside an ORM project", "Yes, ORMs make everything safe", "Yes, as long as it is read-only", "Yes, if the field is short"], "answer": 0, "why": "An ORM protects you only when you use its parameter binding. Raw queries built from strings are as injectable as hand-written ones. Review every raw query.", "hints": ["Where does the user value go?"], "wrongMsg": {"1": "Only the safe parts of an ORM are safe.", "2": "Read-only still leaks data.", "3": "Length does not matter."}, "art": {"title": "Report code in an ORM project", "items": [{"id": "a1", "t": "name = request.args['name']"}, {"id": "a2", "t": "sql = f\"SELECT * FROM sales WHERE rep = '{name}'\""}, {"id": "a3", "t": "db.session.execute(sql)"}]}}], "slug": "sql-injection-lab", "shift": [{"t": "db.query(\"SELECT * FROM orders WHERE id=\" + req.query.id)", "sev": "critical", "src": "code review", "v": "vuln", "why": "Input is concatenated into the SQL. Classic injection. Switch to a bound parameter.", "lines": ["Node route /orders", "No validation on id", "Concatenation into the query string"]}, {"t": "db.query('SELECT * FROM orders WHERE id = $1', [req.query.id])", "sev": "low", "src": "code review", "v": "safe", "why": "A bound parameter. The driver sends the value separately from the SQL. Safe from injection.", "lines": ["Node route /orders", "Placeholder $1", "Value passed as an array"]}, {"t": "cursor.execute(f\"SELECT * FROM users WHERE name = '{name}'\")", "sev": "critical", "src": "code review", "v": "vuln", "why": "An f-string builds the SQL. Looks tidy but it is plain concatenation.", "lines": ["Python Flask view", "name comes from request.args", "No parameter binding"]}, {"t": "cursor.execute(\"SELECT * FROM users WHERE name = %s\", (name,))", "sev": "low", "src": "code review", "v": "safe", "why": "A parameterised query with a separate argument tuple. Safe.", "lines": ["Python Flask view", "%s placeholder", "Value passed separately"]}, {"t": "Login form sends username=admin'-- and the app returns the admin dashboard", "sev": "critical", "src": "pen-test result", "v": "vuln", "why": "The comment cut off the password check and the app logged in. The login is injectable.", "lines": ["POST /login", "Password field: x", "Response 302 to /admin"]}, {"t": "Search page returns a raw 'You have an error in your SQL syntax' message", "sev": "high", "src": "pen-test result", "v": "watch", "why": "Verbose SQL errors are a leak and often a sign of injectable code. Watch, then check how the query is built.", "lines": ["GET /search?q=o'Brien", "HTTP 500 with the database error", "Single quote in the name"]}, {"t": "WAF log: 40 requests with UNION SELECT in the query from one IP, all blocked", "sev": "medium", "src": "WAF log", "v": "watch", "why": "The WAF blocked them, which is good, but someone is actively probing. Check the app is not injectable and watch the source.", "lines": ["Source 203.0.113.50", "Rule 942100 fired 40 times", "All responses 403"]}, {"t": "ORM call: User.objects.filter(email=email)", "sev": "low", "src": "code review", "v": "safe", "why": "The ORM binds the value as a parameter. Safe.", "lines": ["Django ORM", "No raw SQL", "Value bound by the framework"]}, {"t": "User.objects.raw(\"SELECT * FROM auth_user WHERE email = '%s'\" % email)", "sev": "critical", "src": "code review", "v": "vuln", "why": "Raw SQL with string formatting inside an ORM project is injectable. Use params=[email].", "lines": ["Django raw()", "Python % formatting", "email from the request body"]}, {"t": "ORDER BY clause built from ?sort= with a fixed allow-list of three column names", "sev": "low", "src": "code review", "v": "safe", "why": "Column names cannot be bound as parameters, so an allow-list is the right control. Safe.", "lines": ["Allow-list: name, date, status", "Anything else falls back to name", "Direction restricted to ASC or DESC"]}, {"t": "ORDER BY clause built straight from ?sort=", "sev": "high", "src": "code review", "v": "vuln", "why": "Identifiers cannot be parameterised, so unchecked input here is injectable. Add an allow-list.", "lines": ["GET /list?sort=price", "Value pasted after ORDER BY", "No allow-list"]}, {"t": "Request: /product?id=12 AND SLEEP(5) takes 5.1 seconds", "sev": "critical", "src": "pen-test result", "v": "vuln", "why": "A time delay on injected input proves the code runs it. Time-based blind injection is confirmed.", "lines": ["Normal response 0.2 s", "Delay exactly 5 s", "Repeatable"]}, {"t": "Prepared statement used, but the table name comes from the URL", "sev": "medium", "src": "code review", "v": "watch", "why": "The values are safe, but the table name is not. Check it against an allow-list before trusting this endpoint.", "lines": ["prepare('SELECT * FROM '+table+' WHERE id=?')", "table from the path", "id is bound"]}, {"t": "Input rule: reject any username that contains the word SELECT", "sev": "high", "src": "code review", "v": "watch", "why": "A blocklist is not a fix. Easy to bypass with case, comments or encoding. Keep it only as a backup.", "lines": ["Regex /select/i", "No parameterised query behind it", "Comments such as SEL/**/ECT pass"]}, {"t": "Logs show id=7' OR '1'='1 requests followed by one 200 response of 2 MB", "sev": "critical", "src": "access log", "v": "vuln", "why": "The page returned every row after a tautology. Injection succeeded and data left. Treat as an incident.", "lines": ["GET /view?id=7' OR '1'='1", "Normal response 6 KB", "Response 2 MB"]}, {"t": "Frontend form limits the field to 20 characters and numbers only", "sev": "medium", "src": "code review", "v": "watch", "why": "Client-side checks are not a defence. Anyone can bypass the browser. The server must validate and bind.", "lines": ["JavaScript pattern check", "No server-side check seen", "Burp can edit the request"]}, {"t": "Search uses LIKE with a bound parameter and escapes % and _", "sev": "low", "src": "code review", "v": "safe", "why": "Bound parameter plus wildcard escaping. Safe from injection.", "lines": ["LIKE ? ESCAPE '\\'", "Value bound", "Wildcards escaped"]}, {"t": "Query uses a bound parameter for the id, and the app connects with a read-only account", "sev": "low", "src": "code review", "v": "safe", "why": "Parameterised and least privilege. Even a surprise bug would have limited reach. Safe.", "lines": ["Prepared statement", "Read-only database user", "Raw errors hidden"]}], "shiftLabels": [["vuln", "Vulnerable: injectable"], ["watch", "Watch and verify"], ["safe", "Safe"]], "shiftText": {"queue": "Code and test review", "noun": "Item", "modeP": "Review 12 code snippets and test results against the clock. Mark the injectable ones, flag the unclear ones, and clear the safe ones. Score and rank at the end of the shift.", "rank": ["No items reviewed.", "AppSec hunter. You see the injection before it ships.", "Solid reviewer. Keep the pace up.", "Getting there. Review the misses below.", "Rough shift. Run the story mode, then come back."]}};</script><script>(function(){
+const S=window.SIM,$=(s,r=document)=>r.querySelector(s),app=document.getElementById('app');
+let mode=null,i=0,hints=0,wrong=0,score=0,found=[],locked=false,playing=true,timer=null,art=null,hs=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let token=0;
+document.title=S.title+' | CodeRed';
+$('.nm').textContent=S.title;
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function home(){token++;if(window.__shiftIv){clearInterval(window.__shiftIv);window.__shiftIv=null}mode=null;$('.bar i').style.width='0';$('#seg').style.display='none';
+ app.innerHTML=`<div class="center"><span class="tag">${S.level}</span><span class="tag">${S.steps.length} steps</span><span class="tag">about ${Math.max(4,Math.round(S.steps.length*.7))} minutes</span>
+ <h1>${S.title}</h1><p>${S.intro}</p>
+ <div class="modes"><div class="mode" data-m="show"><h3>Show me</h3><p>Watch an analyst work the case. A cursor points at what matters and explains why.</p></div>
+ <div class="mode" data-m="try"><h3>Try me</h3><p>You do the steps. Wrong answers explain themselves, and the Hint button nudges you to the next move.</p></div></div>
+ <p class="mu">Tip: do Show me once, then Try me for a score.</p></div>`;
+ if(S.shift&&!document.querySelector('.mode[data-m=shift]')){const mg=app.querySelector('.modes');const sd=document.createElement('div');sd.className='mode';sd.dataset.m='shift';sd.innerHTML=`<h3>Shift mode</h3><p>${(S.shiftText||{}).modeP||'Triage a 12-alert queue against the clock. Escalate, watch or close. Score and rank at the end of the shift.'}</p>`;mg.appendChild(sd)}
+ if(S.shift&&!document.querySelector('#seg button[data-m=shift]')){const sb=document.createElement('button');sb.dataset.m='shift';sb.textContent='Shift';sb.onclick=()=>start('shift');document.getElementById('seg').appendChild(sb)}
+ app.querySelectorAll('.mode').forEach(e=>e.onclick=()=>start(e.dataset.m))}
+function start(m){if(m==='shift')return startShift();mode=m;i=0;hints=0;wrong=0;score=0;token++;$('#seg').style.display='';
+ document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ app.innerHTML=`<div class="wrap"><div class="coach"><div class="step"></div><div class="say"></div><div class="opts"></div><div class="fb"></div><div class="row ctl"></div></div>
+ <div class="win"><div class="wt"><i></i><i></i><i></i><span class="wtt"></span></div><div class="body"></div><div class="cur" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 2l7 19 3-8 8-3z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg></div></div></div>`;
+ render()}
+function setArt(a){art=a;$('.wtt').textContent=a.title;const b=$('.body');b.style.animation='none';b.offsetHeight;b.style.animation='';
+ if(a.cols){b.innerHTML=`<table class="tb"><tr>${a.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${a.items.map(it=>`<tr class="pk" data-id="${it.id}">${it.cells.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`}
+ else b.innerHTML=a.items.map((it,n)=>`<div class="it pk" data-id="${it.id}">${it.k?`<span class="k">${esc(it.k)}</span>`:`<span class="n">${n+1}</span>`}<span>${esc(it.t)}</span></div>`).join('')}
+function ans(st){return Array.isArray(st.answer)?st.answer:[st.answer]}
+async function typeSay(txt,tk){const el=$('.say');el.textContent='';for(let c=0;c<txt.length;c++){if(tk!==token)return;el.textContent+=txt[c];if(c%2===0)await sleep(mode==='show'?14:8)}el.innerHTML=txt.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+async function render(){
+ const tk=token,st=S.steps[i];found=[];hs=0;locked=false;
+ $('.bar i').style.width=(i/S.steps.length*100)+'%';
+ $('.step').textContent=`Step ${i+1} of ${S.steps.length}${mode==='show'?' · Show me':' · Try me'}`;
+ $('.fb').innerHTML='';
+ if(st.art)setArt(st.art);else if(!art)return;
+ else{ const b=$('.body');b.querySelectorAll('.it,tr').forEach(e=>e.classList.remove('ok','no','glow'))}
+ const o=$('.opts');o.innerHTML='';
+ if(st.kind==='choice'){st.options.forEach((t,n)=>{const b=document.createElement('button');b.textContent=t;b.dataset.n=n;o.appendChild(b)})}
+ const ctl=$('.ctl');ctl.innerHTML='';
+ if(mode==='try'){ctl.innerHTML='<button id="hb">Hint</button><button id="sk">Skip</button>';
+  $('#hb').onclick=hint;$('#sk').onclick=()=>{hints+=2;reveal(true)}; 
+  document.querySelectorAll('.pk').forEach(e=>e.onclick=()=>pick(e.dataset.id,e));
+  o.querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.n,b))}
+ else{ctl.innerHTML='<button id="pp">Pause</button><button id="nx">Next</button><button id="rs">Back</button>';
+  $('#pp').onclick=()=>{playing=!playing;$('#pp').textContent=playing?'Pause':'Play'};$('#nx').onclick=()=>{token++;next()};$('#rs').onclick=()=>{token++;i=Math.max(0,i-1);render()};
+  if(!playing)$('#pp').textContent='Play';}
+ await typeSay(st.say,tk);if(tk!==token)return;
+ if(mode==='show')await demo(st,tk)}
+function curTo(el){const c=$('.cur'),w=$('.win'),r=el.getBoundingClientRect(),wr=w.getBoundingClientRect();c.style.display='block';c.style.left=(r.left-wr.left+Math.min(r.width-20,60+Math.random()*60))+'px';c.style.top=(r.top-wr.top+r.height/2-4)+'px'}
+async function demo(st,tk){
+ const c=$('.cur');c.style.display='none';await sleep(500);if(tk!==token)return;
+ if(st.kind==='pick'){for(const id of ans(st)){const el=$(`[data-id="${id}"]`);if(!el)continue;el.scrollIntoView({block:'nearest',behavior:'smooth'});curTo(el);await sleep(1100);if(tk!==token)return;el.classList.add('ok');await sleep(500)}}
+ else{const b=$(`.opts button[data-n="${st.answer}"]`);b.scrollIntoView({block:'nearest'});const w=$('.win');
+  b.classList.add('glow');await sleep(1200);if(tk!==token)return;b.classList.remove('glow');b.classList.add('good')}
+ if(st.focus){}
+ $('.fb').innerHTML=`<div class="why"><b>Why:</b> ${st.why}</div>`;
+ while(!playing){await sleep(200);if(tk!==token)return}
+ await sleep(2600+st.why.length*22);if(tk!==token)return;while(!playing){await sleep(200);if(tk!==token)return}
+ next()}
+function hint(){const st=S.steps[i];hs=Math.min(hs+1,st.hints.length+1);hints++;
+ if(hs<=st.hints.length){$('.fb').innerHTML=`<div class="hintbox"><b>Hint ${hs}:</b> ${st.hints[hs-1]}</div>`}
+ else{$('.fb').innerHTML=`<div class="hintbox"><b>Highlighted for you.</b> Look at the glowing item.</div>`;
+  if(st.kind==='pick'){const rem=ans(st).find(a=>!found.includes(a));const el=$(`[data-id="${rem}"]`);el&&el.classList.add('glow')}
+  else{$(`.opts button[data-n="${st.answer}"]`).classList.add('glow')}}}
+function pick(id,el){if(locked)return;const st=S.steps[i];if(st.kind!=='pick'){return}
+ if(found.includes(id))return;
+ if(ans(st).includes(id)){found.push(id);el.classList.remove('glow');el.classList.add('ok');
+  if(found.length===ans(st).length)reveal(false);else $('.fb').innerHTML=`<div class="why">Good. ${ans(st).length-found.length} more to find.</div>`}
+ else{wrong++;el.classList.add('no');setTimeout(()=>el.classList.remove('no'),700);$('.fb').innerHTML=`<div class="msg">${(st.wrongMsg&&st.wrongMsg[id])||'Not quite. Look again, or press Hint.'}</div>`}}
+function choose(n,b){if(locked)return;const st=S.steps[i];
+ if(n===st.answer){b.classList.add('good');reveal(false)}
+ else{wrong++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),700);$('.fb').innerHTML=`<div class="msg">${(st.wrongMsg&&st.wrongMsg[n])||'Not the best move. Read the evidence again, or press Hint.'}</div>`}}
+function reveal(skipped){locked=true;const st=S.steps[i];
+ if(!skipped)score+=Math.max(0,10-hs*3-0);else{ $$all()}
+ $('.fb').innerHTML=`<div class="why"><b>${skipped?'Answer':'Correct'}.</b> ${st.why}</div>`;
+ $('.ctl').innerHTML=`<button class="pri" id="nx2">${i===S.steps.length-1?'Finish':'Next step'}</button>`;$('#nx2').onclick=next}
+function $$all(){const st=S.steps[i];if(st.kind==='pick')ans(st).forEach(a=>{const e=$(`[data-id="${a}"]`);e&&e.classList.add('ok')});else $(`.opts button[data-n="${st.answer}"]`).classList.add('good')}
+function next(){if(i<S.steps.length-1){i++;render()}else end()}
+function end(){token++;if(window.__shiftIv){clearInterval(window.__shiftIv);window.__shiftIv=null}$('.bar i').style.width='100%';const max=S.steps.length*10;const pct=mode==='try'?Math.round(score/max*100):null;
+ try{var DN=JSON.parse(localStorage.getItem('codered_sim_done_v1')||'{}'),PV=DN[S.slug]||{};DN[S.slug]={mode:mode,pct:Math.max(pct||0,PV.pct||0),ts:Date.now()};localStorage.setItem('codered_sim_done_v1',JSON.stringify(DN))}catch(e){}
+ app.innerHTML=`<div class="center"><span class="tag">${mode==='try'?'Try me':'Show me'} complete</span>${mode==='try'?`<div class="big" id="cnt">0%</div><p>${pct>=85?'Sharp work. You would hold your own on a real shift.':pct>=60?'Solid. Run it once more without hints to lock it in.':'Good start. Watch Show me once, then try again.'}</p><p class="mu">${wrong} wrong clicks, ${hints} hints used</p>`:`<h1>That is how it is done</h1><p>Now try it yourself with Try me.</p>`}
+ <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" id="again">${mode==='try'?'Try again':'Try me now'}</button><button id="hm">Back to start</button></div>
+ <div style="text-align:left;margin-top:26px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px"><b>Key takeaways</b><ul>${S.takeaways.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`;
+ $('#again').onclick=()=>start('try');$('#hm').onclick=home;
+ if(pct!=null){const el=$('#cnt');let n=0;const t=setInterval(()=>{n+=Math.ceil(pct/30);if(n>=pct){n=pct;clearInterval(t)}el.textContent=n+'%'},30)}}
+function startShift(){
+ mode='shift';token++;const tk=token;$('#seg').style.display='';
+ document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m==='shift'));
+ if(window.__shiftIv){clearInterval(window.__shiftIv);window.__shiftIv=null}
+ let qi=0,sc=0,corr=0,wrongC=0,lock=false,perStart=Date.now();const res=[];
+ const set=S.shift.slice();for(let n=set.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));const tmp=set[n];set[n]=set[j];set[j]=tmp}
+ set.splice(12);window.__shiftSet=set;
+ let left=7*60;
+ app.innerHTML=`<div class="wrap"><div class="coach"><div class="step" id="shstep"></div><div class="say" id="shsay"></div><div class="opts" id="shopts"></div><div class="fb" id="shfb"></div><div class="row"><span class="mu" id="shscore"></span></div></div>
+ <div class="win"><div class="wt"><i></i><i></i><i></i><span class="wtt">${(S.shiftText||{}).queue||'Alert queue'} &middot; shift</span><span style="flex:1"></span><span class="wtt" id="shtimer"></span></div><div class="body" id="shbody"></div></div></div>`;
+ const tick=()=>{left--;const e=document.getElementById('shtimer');if(e){const m=Math.max(0,Math.floor(left/60)),s=Math.max(0,left%60);e.textContent='Shift ends in '+m+':'+String(s).padStart(2,'0');e.style.color=left<60?'var(--red)':'var(--mu)'}if(left<=0)endShift(true)};
+ window.__shiftIv=setInterval(()=>{if(tk!==token){clearInterval(window.__shiftIv);window.__shiftIv=null;return}tick()},1000);tick();
+ const scoreEl=()=>{const e=document.getElementById('shscore');if(e)e.textContent='Score '+sc};
+ function renderAlert(){
+  if(tk!==token)return;
+  lock=false;perStart=Date.now();const a=set[qi];
+  $('.bar i').style.width=(qi/set.length*100)+'%';
+  document.getElementById('shstep').textContent=((S.shiftText||{}).noun||'Alert')+' '+(qi+1)+' of '+set.length+' · Shift mode';
+  document.getElementById('shsay').innerHTML='<span class="sev sev-'+a.sev+'">'+a.sev+'</span> <span class="mu">'+a.src+'</span><br><b>'+a.t+'</b>';
+  const o=document.getElementById('shopts');o.innerHTML='';
+  (S.shiftLabels||[['escalate','Escalate to IR'],['watch','Watch and verify'],['close','Close as noise']]).forEach(([v,label])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>verdict(v,b);o.appendChild(b)});
+  document.getElementById('shfb').innerHTML='';scoreEl();
+  const b=document.getElementById('shbody');
+  b.innerHTML='<div class="shiftq">'+set.map((x,n)=>'<span class="sq'+(n===qi?' cur':'')+(res[n]?(res[n].ok?' ok':' no'):'')+'">'+(n+1)+'</span>').join('')+'</div>'
+   +a.lines.map((l,n)=>'<div class="it"><span class="n">'+(n+1)+'</span><span>'+String(l).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span></div>').join('')}
+ function verdict(v,btn){
+  if(lock||tk!==token)return;lock=true;
+  const a=set[qi];
+  if(v===a.v){const bonus=(Date.now()-perStart)<20000?40:0;sc+=100+bonus;corr++;res[qi]={ok:true};
+   btn.classList.add('good');document.getElementById('shfb').innerHTML='<div class="why"><b>Right call +'+(100+bonus)+'.</b> '+a.why+'</div>';
+   setTimeout(()=>{if(tk!==token)return;qi++;qi<set.length?renderAlert():endShift(false)},1500)}
+  else{sc=Math.max(0,sc-30);wrongC++;res[qi]={ok:false,got:v};
+   btn.classList.add('bad');document.getElementById('shfb').innerHTML='<div class="msg"><b>Wrong call, -30.</b> '+a.why+'</div>';
+   setTimeout(()=>{if(tk!==token)return;qi++;qi<set.length?renderAlert():endShift(false)},2600)}
+  scoreEl()}
+ function endShift(timed){
+  if(tk!==token)return;token++;
+  if(window.__shiftIv){clearInterval(window.__shiftIv);window.__shiftIv=null}
+  $('.bar i').style.width='100%';
+  const worked=corr+wrongC,acc=worked?Math.round(corr/worked*100):0;
+  const rank=worked===0?((S.shiftText||{}).rank?S.shiftText.rank[0]:'No alerts worked.'):(function(){const r=(S.shiftText||{}).rank;return r?(acc>=90?r[1]:acc>=70?r[2]:acc>=50?r[3]:r[4]):(acc>=90?'Tier 2 material. Calm and precise.':acc>=70?'Solid Tier 1. Keep the pace up.':acc>=50?'Getting there. Review the misses below.':'Rough shift. Run the story mode, then come back.')})();
+  let best=null;try{best=JSON.parse(localStorage.getItem('codered_shift_best_sqli')||'null')}catch(e){}
+  const isBest=!best||sc>best.score;if(isBest){try{localStorage.setItem('codered_shift_best_sqli',JSON.stringify({score:sc,acc:acc,ts:Date.now()}))}catch(e){}}
+  const wkey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const WK='codered_shift_best_sqli_week',wnow=wkey();let wd=null;try{wd=JSON.parse(localStorage.getItem(WK)||'null')}catch(e){}
+  if(!wd||wd.wk!==wnow)wd={wk:wnow,runs:[]};
+  if(worked){wd.runs.push({s:sc,a:acc,t:Date.now()});wd.runs.sort((x,y)=>y.s-x.s);wd.runs=wd.runs.slice(0,5)}
+  try{localStorage.setItem(WK,JSON.stringify(wd))}catch(e){}
+  const board=wd.runs.length?'<div style="text-align:left;margin-top:26px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px"><b>Your top runs this week</b> <span class="mu">(week of '+wnow+', resets Monday, this device)</span><ol style="margin:8px 0 0;padding-left:22px">'+wd.runs.map(r=>'<li>'+r.s+' pts &middot; '+r.a+'% accuracy</li>').join('')+'</ol></div>':'';
+  const misses=res.map((r,n)=>({r:r,a:set[n],n:n})).filter(x=>x.r&&!x.r.ok);
+  const unworked=set.length-worked;
+  app.innerHTML=`<div class="center"><span class="tag">Shift complete${timed?' · time up':''}</span><div class="big" id="cnt">0</div><p>${rank}</p>
+  <p class="mu">${corr} right, ${wrongC} wrong${unworked?', '+unworked+' unworked':''} · accuracy ${acc}%${isBest&&worked?' · new personal best':best?' · best '+best.score:''}</p>
+  <div class="row" style="justify-content:center;margin-top:18px"><button class="pri" id="again">Run the shift again</button><button id="hm">Back to start</button></div>
+  ${board}${misses.length?'<div style="text-align:left;margin-top:26px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:16px"><b>Review your misses</b><ul>'+misses.map(x=>'<li><b>'+((S.shiftText||{}).noun||'Alert')+' '+(x.n+1)+':</b> '+x.a.t+'. Correct call: <b>'+((S.shiftLabels||[]).filter(l=>l[0]===x.a.v)[0]||[0,x.a.v])[1]+'</b>. '+x.a.why+'</li>').join('')+'</ul></div>':''}</div>`;
+  $('#again').onclick=startShift;$('#hm').onclick=home;
+  const el=$('#cnt');let n=0;const t=setInterval(()=>{n+=Math.ceil(sc/30)||1;if(n>=sc){n=sc;clearInterval(t)}el.textContent=n},30)}
+ renderAlert()}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>start(b.dataset.m));
+home();
+})();
+</script><script>window.CR_GATE={source:"SQL Injection Lab: Break the Login"};</script><script>/* CodeRed lead gate. Self-contained: injects its own styles and markup.
+   Configure before load with: window.CR_GATE = { source: "Page name" };
+   Remembers completion in localStorage (once per visitor per site). */
+(function () {
+  var KEY = "codered_lead_v1";
+  var ACCESS_KEY = "05644215-1bf8-4fa8-9a0d-a2e7fb1b3c6c";
+  // The VPS gateway sets cookie crl=1 on the labs landing page (port 80).
+  // localStorage is per origin:port, so visitors who already registered there
+  // would get the form again on :8081. Treat the cookie as already registered.
+  // Demo/test override: ?leadform=show always shows the form, ?leadform=reset
+  // clears the remembered registration first. Normal visitors are unaffected.
+  var LF = null;
+  try { LF = new URLSearchParams(location.search).get("leadform"); } catch (e) {}
+  if (LF === "reset") { try { localStorage.removeItem(KEY); } catch (e) {} }
+  if (LF !== "show" && LF !== "reset") {
+    if (/(^|;\s*)crl=1(;|$)/.test(document.cookie)) return;
+    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  }
+
+  var CFG = window.CR_GATE || {};
+  var SOURCE = CFG.source || document.title || "CodeRed";
+
+  var COUNTRIES = ["Afghanistan","Albania","Algeria","Andorra","Angola","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Cambodia","Cameroon","Canada","Chile","China","Colombia","Costa Rica","Croatia","Cuba","Cyprus","Czechia","Denmark","Dominican Republic","Ecuador","Egypt","El Salvador","Estonia","Ethiopia","Fiji","Finland","France","Georgia","Germany","Ghana","Greece","Guatemala","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kuwait","Latvia","Lebanon","Lithuania","Luxembourg","Malaysia","Maldives","Malta","Mauritius","Mexico","Morocco","Myanmar","Nepal","Netherlands","New Zealand","Nigeria","Norway","Oman","Pakistan","Panama","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Saudi Arabia","Serbia","Singapore","Slovakia","Slovenia","South Africa","South Korea","Spain","Sri Lanka","Sweden","Switzerland","Taiwan","Tanzania","Thailand","Trinidad and Tobago","Tunisia","Turkey","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Venezuela","Vietnam","Zambia","Zimbabwe"];
+
+  var CSS = ""
++ "#crg{position:fixed;inset:0;z-index:99999;background:#0a0a0b;overflow-y:auto;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Inter,sans-serif;color:#ececf0;-webkit-font-smoothing:antialiased}"
++ ".crg-wrap{min-height:100%;display:flex;flex-direction:column}"
++ ".crg-main{flex:1;display:flex;align-items:center;justify-content:center;padding:52px 20px}"
++ ".crg-card{background:#fff;color:#1b1b1f;border-radius:16px;max-width:540px;width:100%;padding:36px 40px;box-shadow:0 24px 80px rgba(0,0,0,.6);animation:crgUp .5s both}"
++ "@keyframes crgUp{from{opacity:0;transform:translateY(18px)}}"
++ ".crg-logo{height:36px;display:block;margin-bottom:20px}"
++ ".crg-card h1{font-size:23px;margin:0 0 6px;color:#101014;letter-spacing:-.01em}"
++ ".crg-sub{color:#5a5a63;margin:0 0 22px;font-size:14px}"
++ ".crg-f{margin-bottom:13px}"
++ ".crg-f label{display:block;font-size:12px;font-weight:600;color:#3a3a42;margin-bottom:5px;letter-spacing:.02em}"
++ ".crg-f input,.crg-f select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d6d6dd;border-radius:9px;font-size:14px;background:#fff;color:#111;font-family:inherit}"
++ ".crg-f input:focus,.crg-f select:focus{outline:none;border-color:#e5233b;box-shadow:0 0 0 3px rgba(229,35,59,.13)}"
++ ".crg-checks{margin:8px 0 4px;border-top:1px solid #eee;padding-top:14px}"
++ ".crg-c{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:#4a4a52;margin-bottom:9px;cursor:pointer;line-height:1.45}"
++ ".crg-c input{margin:2px 0 0;accent-color:#e5233b;flex:none}"
++ ".crg-note{font-size:12px;color:#8a8a93;margin:10px 0 16px;line-height:1.5}"
++ ".crg-note a{color:#e5233b;text-decoration:none}"
++ ".crg-err{display:none;background:#fdecee;color:#a31d2e;border:1px solid #f3c2ca;border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:12px}"
++ ".crg-btn{width:100%;padding:13px;border:0;border-radius:9px;background:#e5233b;color:#fff;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.02em;font-family:inherit;transition:background .15s,transform .1s}"
++ ".crg-btn:hover{background:#c91d33}"
++ ".crg-btn:active{transform:scale(.99)}"
++ ".crg-btn:disabled{opacity:.65;cursor:wait}"
++ ".crg-ok{text-align:center;padding:26px 0 10px}"
++ ".crg-ok .tick{width:56px;height:56px;border-radius:50%;background:#e5233b;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;animation:crgPop .4s both}"
++ "@keyframes crgPop{from{transform:scale(.4);opacity:0}}"
++ ".crg-ok svg{width:26px;height:26px;stroke:#fff;stroke-width:3;fill:none}"
++ ".crg-ok h1{margin:0 0 6px}"
++ ".crg-out{animation:crgOut .45s both}"
++ "@keyframes crgOut{to{opacity:0;transform:translateY(-14px)}}"
++ ".crg-foot{background:#000;color:#b9b9c0;text-align:left}"
++ ".crg-foot a{color:#b9b9c0;text-decoration:none;font-size:13px}"
++ ".crg-foot a:hover{color:#fff}"
++ ".crg-fgrid{max-width:1140px;margin:0 auto;padding:46px 24px 32px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px}"
++ "@media(max-width:900px){.crg-fgrid{grid-template-columns:1fr 1fr}}"
++ "@media(max-width:540px){.crg-fgrid{grid-template-columns:1fr}.crg-card{padding:28px 24px}}"
++ ".crg-fbrand img{height:38px;display:block;margin-bottom:16px}"
++ ".crg-fbrand p{font-size:13px;color:#9a9aa4;margin:0 0 4px;line-height:1.6}"
++ ".crg-fbrand .crg-more{color:#e5233b;display:inline-block;margin-top:10px;font-weight:600}"
++ ".crg-soc{display:flex;gap:10px;margin-top:18px}"
++ ".crg-soc a{width:33px;height:33px;border:1px solid #333;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.15s}"
++ ".crg-soc a:hover{border-color:#e5233b}"
++ ".crg-soc svg{width:15px;height:15px;fill:#b9b9c0}"
++ ".crg-soc a:hover svg{fill:#fff}"
++ ".crg-fcol h4{color:#fff;font-size:12.5px;letter-spacing:.1em;margin:0 0 15px;font-weight:700}"
++ ".crg-fcol a{display:block;margin-bottom:9px;line-height:1.4}"
++ ".crg-fcol .crg-gap{display:block;height:14px}"
++ ".crg-fbar{background:#e5233b;color:#fff;font-size:12.5px;padding:13px 22px;text-align:center;line-height:1.9}"
++ ".crg-fbar a{color:#fff;margin:0 9px;white-space:nowrap}";
+
+  function col(t, links) {
+    return '<div class="crg-fcol"><h4>' + t + '</h4>' + links.map(function (l) {
+      return l === null ? '<span class="crg-gap"></span>' : '<a href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + '</a>';
+    }).join('') + '</div>';
+  }
+
+  var FOOTER = ''
++ '<footer class="crg-foot"><div class="crg-fgrid">'
++ '<div class="crg-fbrand"><img src="data:image/webp;base64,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" alt="EC-Council">'
++ '<p>EC-Council was formed in 2001 after very disheartening research following the 9/11 attack on the World Trade Center. Founder and CEO of the EC-Council Group, Jay Bavisi, after watching the attacks unfold, raised the question, what if a similar attack were to be carried out on the cyber battlefield?</p>'
++ '<a class="crg-more" href="https://www.eccouncil.org/about/" target="_blank" rel="noopener">More About EC-Council…</a>'
++ '<div class="crg-soc">'
++ '<a href="https://www.facebook.com/ECCouncil" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13 22v-8h3l.5-4H13V7.5c0-1.1.3-1.5 1.6-1.5H17V2.2C16.4 2.1 15.3 2 14.1 2 11.1 2 9 3.7 9 6.9V10H6v4h3v8h4z"/></svg></a>'
++ '<a href="https://twitter.com/ECCOUNCIL" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.5 3h3.1l-6.8 7.8L21.8 21h-6.3l-4.9-6.4L5 21H1.9l7.3-8.3L1.5 3h6.4l4.4 5.8L17.5 3zm-1.1 16.1h1.7L6.6 4.8H4.8l11.6 14.3z"/></svg></a>'
++ '<a href="https://www.youtube.com/user/eccouncilusa" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2s-.2-1.6-.9-2.3c-.9-.9-1.9-.9-2.4-1C16.6 3.5 12 3.5 12 3.5s-4.6 0-7.7.4c-.5.1-1.5.1-2.4 1-.7.7-.9 2.3-.9 2.3S.8 9.1.8 11v1.8c0 1.9.2 3.8.2 3.8s.2 1.6.9 2.3c.9.9 2 .9 2.5 1 1.8.2 7.6.4 7.6.4s4.6 0 7.7-.4c.5-.1 1.5-.1 2.4-1 .7-.7.9-2.3.9-2.3s.2-1.9.2-3.8V11c0-1.9-.2-3.8-.2-3.8zM9.8 15.1V8.4l6.2 3.4-6.2 3.3z"/></svg></a>'
++ '<a href="https://www.linkedin.com/company/ec-council" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M20.4 20.4h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.2 2.4 4.2 5.4v6.3zM5.3 7.4c-1.1 0-2-1-2-2.1s.9-2.1 2-2.1 2 1 2 2.1-.9 2.1-2 2.1zM7.1 20.4H3.6V9h3.5v11.4z"/></svg></a>'
++ '<a href="https://www.instagram.com/eccouncil/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8 0 3.2 0 3.6-.1 4.8-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.9.1-3.2 0-3.6 0-4.8-.1-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.6-.1-4.8 0-3.2 0-3.6.1-4.8.1-3.2 1.7-4.8 4.9-4.9 1.3-.1 1.6-.1 4.8-.1zM12 7c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.2c-1.8 0-3.2-1.4-3.2-3.2 0-1.8 1.4-3.2 3.2-3.2 1.8 0 3.2 1.4 3.2 3.2 0 1.8-1.4 3.2-3.2 3.2zm6.4-8.4c-.7 0-1.2.5-1.2 1.2s.5 1.2 1.2 1.2 1.2-.5 1.2-1.2-.5-1.2-1.2-1.2z"/></svg></a>'
++ '</div></div>'
++ col('CAREER TRACKS', [
+    ["Vulnerability Assessment And Penetration Testing (VAPT)", "https://www.eccouncil.org/vapt-career-path/"],
+    ["Network Defense And Operation", "https://www.eccouncil.org/network-defense-and-operations-career-path/"],
+    ["Digital Forensic", "https://www.eccouncil.org/digital-forensics-career-path/"],
+    ["Application Security", "https://www.eccouncil.org/application-security-career-path/"],
+    ["Incident Handling And Response", "https://www.eccouncil.org/incident-handling-response-career-path/"],
+    ["AI Governance Framework", "https://www.eccouncil.org/adgframework/"]])
++ col('TRENDING CERTIFICATIONS', [
+    ["Certified Ethical Hacker (CEH)", "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/"],
+    ["EC-Council Certified Incident Handler (ECIH)", "https://www.eccouncil.org/train-certify/ec-council-certified-incident-handler-ecih/"],
+    ["Computer Hacking Forensic Investigator (CHFI)", "https://www.eccouncil.org/train-certify/computer-hacking-forensic-investigator-chfi/"],
+    ["AI Certifications", "https://www.eccouncil.org/ai-courses/"],
+    ["Certified Network Defender (CND)", "https://www.eccouncil.org/train-certify/certified-network-security-course/"],
+    ["Certified Penetration Testing Professional (CPENT)", "https://www.eccouncil.org/train-certify/certified-penetration-testing-professional-cpent/"],
+    ["Certified SOC Analyst (CSA)", "https://www.eccouncil.org/train-certify/certified-soc-analyst-csa/"],
+    ["Certified Cybersecurity Technician (CCT)", "https://www.eccouncil.org/train-certify/certified-cybersecurity-technician-certification/"]])
++ col('CUSTOMER SERVICE', [
+    ["Partner With Us", "https://www.eccouncil.org/partner-with-us/"],
+    ["Have A Question", "https://eccouncil.zendesk.com/hc/en-us/requests/new/"],
+    ["Report Grievance", "https://www.eccouncil.org/report-grievance/"],
+    ["Training Partner Portal", "https://aspen.eccouncil.org/"],
+    ["Bug Bounty Program", "https://www.eccouncil.org/bug-bounty/"],
+    ["Community", "https://community.eccouncil.org/"], null,
+    ["SECURITY AWARENESS", "https://www.eccouncil.org/cybersecurity-awareness-training/"],
+    ["CORPORATE TRAINING", "https://www.eccouncil.org/enterprise/cybersecurity-training-for-teams/"],
+    ["EC-COUNCIL GLOBAL SERVICES", "https://egs.eccouncil.org/"]])
++ '</div>'
++ '<div class="crg-fbar">Copyright 2026 © EC-Council All Rights Reserved.'
++ '<a href="https://www.eccouncil.org/partner-with-us/" target="_blank" rel="noopener">Partner With Us</a>'
++ '<a href="https://www.eccouncil.org/legal/" target="_blank" rel="noopener">Legal</a>'
++ '<a href="https://www.eccouncil.org/legal/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>'
++ '<a href="https://www.eccouncil.org/legal/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a>'
++ '</div></footer>';
+
+  var FORM = ''
++ '<div class="crg-card" id="crg-card">'
++ '<img class="crg-logo" src="data:image/png;base64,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" alt="CodeRed">'
++ '<h1>Start your free simulator</h1>'
++ '<p class="crg-sub">Tell us who you are and you are in. We ask once and remember you on this device.</p>'
++ '<form id="crg-form" novalidate>'
++ '<div class="crg-f"><label for="crg-name">Full name</label><input id="crg-name" name="name" type="text" required autocomplete="name"></div>'
++ '<div class="crg-f"><label for="crg-email">Email</label><input id="crg-email" name="email" type="email" required autocomplete="email"></div>'
++ '<div class="crg-f"><label for="crg-phone">Phone number</label><input id="crg-phone" name="phone" type="tel" required autocomplete="tel"></div>'
++ '<div class="crg-f"><label for="crg-country">Country</label><select id="crg-country" name="country" required><option value="">Select your country</option></select></div>'
++ '<div class="crg-checks">'
++ '<label class="crg-c"><input type="checkbox" id="crg-c1"><span>Email me course updates, free resources and offers from EC-Council.</span></label>'
++ '<label class="crg-c"><input type="checkbox" id="crg-c2"><span>Don\'t email me about similar EC-Council courses.</span></label>'
++ '<label class="crg-c"><input type="checkbox" id="crg-c3"><span>Text me EC-Council course updates and offers (automated, recurring). Not required to buy. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>'
++ '</div>'
++ '<p class="crg-note">We may email you EC-Council updates. Unsubscribe anytime.<br>EC-Council will use your details to reply to you. <a href="https://www.eccouncil.org/legal/privacy-policy/" target="_blank" rel="noopener">Privacy Notice</a></p>'
++ '<div class="crg-err" id="crg-err"></div>'
++ '<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">'
++ '<button class="crg-btn" type="submit" id="crg-btn">Start the simulator</button>'
++ '</form></div>';
+
+  var style = document.createElement("style");
+  style.textContent = CSS;
+  document.head.appendChild(style);
+
+  var gate = document.createElement("div");
+  gate.id = "crg";
+  gate.setAttribute("role", "dialog");
+  gate.setAttribute("aria-label", "Sign up to start");
+  gate.innerHTML = '<div class="crg-wrap"><div class="crg-main">' + FORM + '</div>' + FOOTER + '</div>';
+
+  function mount() {
+    document.body.appendChild(gate);
+    document.body.style.overflow = "hidden";
+    var sel = document.getElementById("crg-country");
+    COUNTRIES.forEach(function (c) {
+      var o = document.createElement("option");
+      o.value = c; o.textContent = c;
+      sel.appendChild(o);
+    });
+    document.getElementById("crg-form").addEventListener("submit", onSubmit);
+    setTimeout(function () { document.getElementById("crg-name").focus(); }, 300);
+  }
+
+  function closeGate() {
+    gate.classList.add("crg-out");
+    document.body.style.overflow = "";
+    setTimeout(function () { gate.remove(); }, 480);
+  }
+
+  function onSubmit(ev) {
+    ev.preventDefault();
+    var form = ev.target;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    var btn = document.getElementById("crg-btn");
+    var err = document.getElementById("crg-err");
+    err.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "Submitting...";
+    var name = document.getElementById("crg-name").value.trim();
+    var email = document.getElementById("crg-email").value.trim();
+    var payload = {
+      access_key: ACCESS_KEY,
+      subject: "New CodeRed simulator lead: " + name,
+      from_name: "CodeRed Simulators",
+      name: name,
+      email: email,
+      phone: document.getElementById("crg-phone").value.trim(),
+      country: document.getElementById("crg-country").value,
+      consent_email_updates: document.getElementById("crg-c1").checked ? "Yes" : "No",
+      consent_optout_similar: document.getElementById("crg-c2").checked ? "Yes" : "No",
+      consent_sms: document.getElementById("crg-c3").checked ? "Yes" : "No",
+      simulator: SOURCE,
+      page: location.href
+    };
+    // Resilient submit: web3forms occasionally answers a valid lead with a
+    // non-JSON or non-200 response (rate limiting, edge hiccups). Retry twice
+    // with a pause before showing an error, and surface the server's message.
+    function attempt(retriesLeft) {
+      return fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.text().then(function (t) {
+          var data = null;
+          try { data = JSON.parse(t); } catch (e) {}
+          if (r.ok && data && data.success) return data;
+          throw new Error((data && data.message) || ("Server responded " + r.status));
+        });
+      }).catch(function (e) {
+        if (retriesLeft > 0) {
+          return new Promise(function (res) { setTimeout(res, 3000); }).then(function () { return attempt(retriesLeft - 1); });
+        }
+        throw e;
+      });
+    }
+    attempt(2).then(function () {
+      try { localStorage.setItem(KEY, JSON.stringify({ name: name, email: email, ts: Date.now() })); } catch (e) {}
+      document.getElementById("crg-card").innerHTML =
+        '<div class="crg-ok"><div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>'
+        + '<h1>You are in</h1><p class="crg-sub">Loading your simulator...</p></div>';
+      setTimeout(closeGate, 1100);
+    }).catch(function (e) {
+      err.textContent = "Could not submit just now. Check your connection and try again."
+        + (e && e.message && e.message !== "Failed to fetch" ? " (" + e.message + ")" : "");
+      err.style.display = "block";
+      btn.disabled = false;
+      btn.textContent = "Start the simulator";
+    });
+  }
+
+  if (document.body) mount();
+  else document.addEventListener("DOMContentLoaded", mount);
+})();
+</script></body></html>
