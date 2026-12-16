@@ -9,4 +9,5 @@ Static training simulators. Each folder is one self-contained index.html (no bui
 - network-traffic-analysis: Network Traffic Analysis: Find the Odd Packets
 - cloud-misconfiguration-hunt: Cloud Misconfiguration Hunt
 - account-takeover-investigation: Account Takeover Investigation
+- sql-injection-lab: SQL Injection Lab: Break the Login
 - vulnerability-triage: Vulnerability Triage: What to Patch First
