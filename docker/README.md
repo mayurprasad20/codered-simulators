@@ -58,15 +58,17 @@ a lab, or use `spawn.sh` below to give a student their own port.
 
 ## One instance per student
 
+Run the script with `sh`: the repository is published without the executable bit, so `./docker/spawn.sh` would fail with a permission error.
+
 `spawn.sh` starts a named container per student per lab on a free port, so two
 students never share a page and one student's run does not affect another's.
 
 ```bash
-./docker/spawn.sh up soc-alert-triage mayur     # prints the student's URL
-./docker/spawn.sh ls                            # every instance, its lab, student and URL
-./docker/spawn.sh reset soc-alert-triage mayur  # clean instance, same URL
-./docker/spawn.sh down soc-alert-triage mayur   # remove it
-./docker/spawn.sh gc 6                          # drop instances older than 6 hours
+sh docker/spawn.sh up soc-alert-triage mayur     # prints the student's URL
+sh docker/spawn.sh ls                            # every instance, its lab, student and URL
+sh docker/spawn.sh reset soc-alert-triage mayur  # clean instance, same URL
+sh docker/spawn.sh down soc-alert-triage mayur   # remove it
+sh docker/spawn.sh gc 6                          # drop instances older than 6 hours
 ```
 
 `reset` removes the container and starts a new one. That is a complete reset:
@@ -81,7 +83,7 @@ reverse proxy and lead gate as the public site.
 
 ```bash
 git pull
-./docker/spawn.sh build soc-alert-triage
+sh docker/spawn.sh build soc-alert-triage
 ```
 
 or, for the compose estate:

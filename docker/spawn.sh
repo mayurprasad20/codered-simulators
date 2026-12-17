@@ -6,12 +6,12 @@
 # which is all a static simulator needs: its state lives in the student's
 # browser, not in the container.
 #
-#   ./docker/spawn.sh build soc-alert-triage      # build one image (once)
-#   ./docker/spawn.sh up soc-alert-triage mayur   # start a student's instance
-#   ./docker/spawn.sh ls                          # every running instance + URL
-#   ./docker/spawn.sh reset soc-alert-triage mayur
-#   ./docker/spawn.sh down soc-alert-triage mayur
-#   ./docker/spawn.sh gc 6                        # drop instances older than 6h
+#   sh docker/spawn.sh build soc-alert-triage      # build one image (once)
+#   sh docker/spawn.sh up soc-alert-triage mayur   # start a student's instance
+#   sh docker/spawn.sh ls                          # every running instance + URL
+#   sh docker/spawn.sh reset soc-alert-triage mayur
+#   sh docker/spawn.sh down soc-alert-triage mayur
+#   sh docker/spawn.sh gc 6                        # drop instances older than 6h
 #
 # Instances bind to 127.0.0.1 by default. Pass a bind address as BIND=0.0.0.0
 # (or a private interface) to reach them from outside the host.
