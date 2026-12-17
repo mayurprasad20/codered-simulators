@@ -11,3 +11,12 @@ Static training simulators. Each folder is one self-contained index.html (no bui
 - account-takeover-investigation: Account Takeover Investigation
 - sql-injection-lab: SQL Injection Lab: Break the Login
 - vulnerability-triage: Vulnerability Triage: What to Patch First
+
+## Docker
+
+Every simulator is also packaged as its own container: one image, one lab, one port, and a reset is a container restart. See [docker/README.md](docker/README.md).
+
+```bash
+docker compose -f docker/docker-compose.yml up -d --build
+```
+
