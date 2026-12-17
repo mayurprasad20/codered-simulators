@@ -1,0 +1,121 @@
+# The whole CodeRed simulator estate, one container per lab.
+#
+#   docker compose -f docker/docker-compose.yml up -d --build
+#   docker compose -f docker/docker-compose.yml ps
+#   docker compose -f docker/docker-compose.yml down
+#
+# Each service serves one simulator on its own port, so a student can be
+# pointed at a single lab and a reset is a container restart. Host ports are
+# only defaults: change the left-hand side to move a lab, or use spawn.sh for
+# a per-student instance with its own port.
+
+name: codered-sims
+
+x-sim: &sim
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+    - /var/cache/nginx
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 128m
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "2"
+
+services:
+  hub:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: hub}
+    ports: ["8090:8080"]
+
+  soc-alert-triage:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: soc-alert-triage}
+    ports: ["8091:8080"]
+
+  phishing-email-analysis:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: phishing-email-analysis}
+    ports: ["8092:8080"]
+
+  ransomware-response:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: ransomware-response}
+    ports: ["8093:8080"]
+
+  web-log-attack-hunt:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: web-log-attack-hunt}
+    ports: ["8094:8080"]
+
+  network-traffic-analysis:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: network-traffic-analysis}
+    ports: ["8095:8080"]
+
+  vulnerability-triage:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: vulnerability-triage}
+    ports: ["8096:8080"]
+
+  cloud-misconfiguration-hunt:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: cloud-misconfiguration-hunt}
+    ports: ["8097:8080"]
+
+  account-takeover-investigation:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: account-takeover-investigation}
+    ports: ["8098:8080"]
+
+  sql-injection-lab:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: sql-injection-lab}
+    ports: ["8099:8080"]
+
+  streak:
+    <<: *sim
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: {SIM: streak}
+    ports: ["8100:8080"]
